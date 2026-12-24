@@ -1,0 +1,93 @@
+/* Kérdések: ellenőrzés, importálás, és a játékhoz való összekeverés. Nincs benne képernyő. */
+(function (root) {
+  'use strict';
+  const node = typeof module !== 'undefined' && module.exports;
+  const S = node ? require('../../timeline/js/store.js') : root.MV.store;
+
+  const CATS = { csaladi: 'Családi', muveltseg: 'Műveltségi', kep: 'Ki van a képen?' };
+  const PERSON_TEXT = 'Ki van a képen?';
+  const str = (v, max) => String(v ?? '').trim().slice(0, max);
+  const list = (v, n) => (Array.isArray(v) ? v : []).map(x => str(x, 80)).filter(Boolean).slice(0, n);
+
+  /* Három fajta kérdés van:
+     choice – 2–4 lehetőség, legalább egy jó; text – beírós; person – fénykép és név.
+     Hibás kérdésre null. A név nélküli fénykép megmarad, de nem játszható, amíg nincs neve. */
+  function cleanItem(c) {
+    if (!c || typeof c !== 'object') return null;
+    const q = { id: S.uid(), type: c.type, cat: Object.hasOwn(CATS, c.cat) ? c.cat : 'csaladi', text: str(c.text, 240), note: str(c.note, 300) };
+    if (S.isImg(c.img)) q.img = c.img;
+    if (c.type === 'person') {
+      if (!q.img) return null;
+      return { ...q, cat: 'kep', text: q.text || PERSON_TEXT, name: str(c.name, 80), wrong: list(c.wrong, 3) };
+    }
+    if (!q.text) return null;
+    if (c.type === 'choice') {
+      q.options = (Array.isArray(c.options) ? c.options : []).map(o => ({ text: str(o?.text, 80), ok: !!o?.ok })).filter(o => o.text).slice(0, 4);
+      return q.options.length >= 2 && q.options.some(o => o.ok) ? q : null;
+    }
+    if (c.type === 'text') {
+      q.accept = list(c.accept, 12);
+      return q.accept.length ? q : null;
+    }
+    return null;
+  }
+  const playable = q => q.type !== 'person' || !!q.name;
+
+  function parseSetFile(text) {
+    let d;
+    try { d = JSON.parse(text); } catch { throw new Error('Ez a fájl nem kérdéssor: nem olvasható a tartalma.'); }
+    if (!d || !Array.isArray(d.items)) throw new Error('Ez a fájl nem kérdéssor: nincsenek benne kérdések.');
+    const items = d.items.map(cleanItem).filter(Boolean);
+    if (!items.length) throw new Error('A fájlban nincs egyetlen érvényes kérdés sem.');
+    return { id: S.uid(), name: str(d.name, 60) || 'Importált kérdéssor', items, dropped: d.items.length - items.length };
+  }
+  const setFile = d => JSON.stringify({ app: 'csaladi-kviz', v: 1, name: d.name, items: d.items.map(({ id, ...q }) => q) }, null, 1);
+
+  /* Soronként: kérdés; jó válasz; rossz; rossz; rossz. Ha csak jó válasz van, beírós kérdés lesz. */
+  function parseLines(text, cat) {
+    const items = [], bad = [];
+    for (const line of text.split(/\r?\n/)) {
+      if (!line.trim()) continue;
+      const [q, ...a] = line.split(line.includes('\t') ? '\t' : ';').map(x => x.trim().replace(/^"(.*)"$/, '$1')).filter(Boolean);
+      const item = a.length > 4 ? null : cleanItem(a.length > 1
+        ? { type: 'choice', cat, text: q, options: a.map((t, i) => ({ text: t, ok: i === 0 })) }
+        : { type: 'text', cat, text: q, accept: a });
+      if (item) items.push(item); else bad.push(line.trim());
+    }
+    return { items, bad };
+  }
+
+  /* Ékezet, kis- és nagybetű, írásjel ne számítson a beírt válasznál. */
+  const norm = s => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+  function shuffle(a, rng) {
+    a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  /* Játékra kész kérdések. A fényképekhez a többi feltöltött névből kerülnek a rossz válaszok. */
+  function prepare(items, { count = 0, mix = true, rng = Math.random } = {}) {
+    const pool = items.filter(playable);
+    const names = [...new Map(pool.filter(q => q.type === 'person').map(q => [norm(q.name), q.name])).values()];
+    const picked = (mix ? shuffle(pool, rng) : pool).slice(0, count || undefined);
+    return picked.map(q => {
+      const base = { id: S.uid(), cat: q.cat, text: q.text, note: q.note || '', ...(q.img ? { img: q.img } : {}) };
+      if (q.type === 'text') return { ...base, type: 'text', accept: q.accept };
+      let options = q.options;
+      if (q.type === 'person') {
+        const used = new Set([norm(q.name)]), wrong = [];
+        for (const w of [...(q.wrong || []), ...shuffle(names, rng)]) {
+          if (wrong.length < 3 && !used.has(norm(w))) { used.add(norm(w)); wrong.push(w); }
+        }
+        if (!wrong.length) return { ...base, type: 'text', accept: [q.name] };
+        options = [{ text: q.name, ok: true }, ...wrong.map(text => ({ text, ok: false }))];
+      }
+      const yesNo = options.length === 2 && norm(options[0].text) === 'igaz' && norm(options[1].text) === 'hamis';
+      return { ...base, type: 'choice', options: yesNo ? options : shuffle(options, rng) };
+    });
+  }
+
+  const api = { CATS, PERSON_TEXT, cleanItem, playable, parseSetFile, setFile, parseLines, norm, prepare };
+  if (node) module.exports = api; else root.MV.questions = api;
+})(typeof window !== 'undefined' ? window : globalThis);
