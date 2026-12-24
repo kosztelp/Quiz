@@ -27,4 +27,4 @@ Az online szobát a gazda böngészője vezeti, ezért annak végig nyitva kell 
 
 Tesztek: `node --test`
 
-Külső részek: PeerJS (MIT), qrcode-generator (MIT), Alfa Slab One és Alegreya Sans betűtípus (OFL).
+Külső részek: PeerJS (MIT), qrcode-generator (MIT), Corben és Gabarito betűtípus (OFL).
