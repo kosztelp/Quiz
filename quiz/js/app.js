@@ -57,6 +57,13 @@
 
   /* ---------- kérdéssorok ---------- */
   let sets = [];
+  /* Az oldalba épített kérdéssor (szleng/kerdesek.js). Ha szerkesztik, a böngészőbe mentett változat él; ha törlik, nem jön vissza. */
+  const BUILTIN = 'beepitett';
+  function addBuiltin() {
+    if (!window.MV_BUILTIN || local.get(KEY + 'nobuiltin')) return;
+    const b = { ...Q.parseSetFile(JSON.stringify(window.MV_BUILTIN)), id: BUILTIN };
+    if (!sets.some(s => s.id === BUILTIN || (s.name === b.name && s.items.length === b.items.length))) sets.push(b);
+  }
   async function saveSets() {
     try { await S.set(KEY + 'sets', sets); return true; }
     catch (e) { console.warn(e); toast('Nem sikerült menteni a böngészőbe. Töltsd le fájlba, hogy ne vesszen el.'); return false; }
@@ -111,7 +118,7 @@
       h('div', {}, h('strong', {}, d.name), h('span', { cls: 'muted' }, `${d.items.length} kérdés`)),
       h('div', { cls: 'row' }, btn('Szerkesztés', () => editor(d), 'small'), btn('Letöltés', () => download(d), 'ghost small'),
         btn('Törlés', () => modal('Törlöd a kérdéssort?', h('p', {}, `A(z) „${d.name}” kérdéssor és mind a ${d.items.length} kérdése végleg eltűnik.`),
-          [['Mégsem', null, 'ghost'], ['Törlöm', async () => { sets = sets.filter(x => x !== d); await saveSets(); setsScreen(); }, 'red']]), 'ghost small')));
+          [['Mégsem', null, 'ghost'], ['Törlöm', async () => { sets = sets.filter(x => x !== d); if (d.id === BUILTIN) local.set(KEY + 'nobuiltin', true); await saveSets(); setsScreen(); }, 'red']]), 'ghost small')));
     show(h('main', { cls: 'page' }, pageHead(SETS, home),
       h('section', {},
         sets.length ? h('ul', { cls: 'plain' }, sets.map(line)) : muted('Még nincs kérdéssorod.'),
@@ -610,6 +617,7 @@
   /* ---------- indulás ---------- */
   (async () => {
     try { sets = (await S.get(KEY + 'sets')) || []; } catch (e) { console.warn(e); toast('A böngésző nem enged menteni, a kérdéseid csak a lap bezárásáig maradnak meg.'); }
+    addBuiltin();
     const code = N.cleanCode(params.get('szoba'));
     if (code.length === 5) {
       const last = local.get(KEY + 'join');

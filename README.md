@@ -8,7 +8,7 @@ Három játék és egy bónusz a böngészőben, közös kezdőlappal:
 
 Bónusz:
 
-- **Szlengkitaláló** (`szleng/`): a kvíz motorja, de külön játékként. Mindenki egyedül játszik, QR-kóddal lép be a telefonjáról. Saját kérdéssorai, szobái és mentése vannak, a családi kvíz kérdéseivel nem keveredik. A fájlformátuma ugyanaz, mint a kvízé.
+- **Szlengkitaláló** (`szleng/`): a kvíz motorja, de külön játékként. Mindenki egyedül játszik, QR-kóddal lép be a telefonjáról. Saját kérdéssorai, szobái és mentése vannak, a családi kvíz kérdéseivel nem keveredik. A kérdései be vannak építve (`szleng/kerdesek.js`), nem kell betölteni őket. A fájlformátuma ugyanaz, mint a kvízé.
 
 ## Kérdések feltöltése
 
