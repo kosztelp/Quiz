@@ -89,3 +89,14 @@ button.opt{cursor:pointer;touch-action:manipulation}button.opt:disabled{cursor:d
   .q-img img,.p-ready .q-img img{max-height:30vh}
 }
 @media (min-width:641px) and (max-height:800px){.q-main{padding:12px 16px;gap:11px}.opt{min-height:62px}.q-img img{max-height:36vh}.p-reveal .q-img img{max-height:26vh}}
+
+/* Szlengjáték: a hosszabb válaszok és a megjegyzés is férjen ki görgetés nélkül. */
+.solo .quiz .q-img img{max-height:24vh}
+.solo .quiz.p-reveal .q-img img{max-height:17vh}
+.solo .quiz:not(.phone) .q-card h2{font-size:clamp(28px,4vw,56px)}
+@media (max-width:640px){.solo .quiz .q-img img{max-height:20vh}}
+/* Sok játékosnál két hasábban fér ki az állás a nagy képernyőn. */
+@media (min-width:900px){
+  .quiz:not(.phone) .board:has(li:nth-child(8)){display:block;columns:2;column-gap:14px;width:min(1000px,100%)}
+  .quiz:not(.phone) .board:has(li:nth-child(8)) li{break-inside:avoid;margin-bottom:6px;padding:6px 14px}
+}
