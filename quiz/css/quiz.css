@@ -70,6 +70,8 @@ button.opt{cursor:pointer;touch-action:manipulation}button.opt:disabled{cursor:d
 .board li:only-child{justify-self:stretch}
 .result{font:400 28px/1.15 var(--slab);padding:10px 20px;border-radius:9px;color:#fff;background:var(--red);text-align:center}
 .result.good{background:var(--indigo)}
+.result.rest{background:#fff;color:var(--ink);font:700 20px/1.3 Gabarito,sans-serif}
+.info span{display:block}
 .type{display:grid;gap:12px;width:min(520px,100%)}
 .type input{font-size:24px;color:var(--ink)}
 

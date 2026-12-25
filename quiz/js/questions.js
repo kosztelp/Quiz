@@ -2,6 +2,7 @@
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
+  const F = node ? require('../../js/family.js') : root.MV.family;
   const S = node ? require('../../timeline/js/store.js') : root.MV.store;
 
   const CATS = { csaladi: 'Családi', muveltseg: 'Műveltségi', kep: 'Ki van a képen?' };
@@ -15,6 +16,7 @@
   function cleanItem(c) {
     if (!c || typeof c !== 'object') return null;
     const q = { id: S.uid(), type: c.type, cat: Object.hasOwn(CATS, c.cat) ? c.cat : 'csaladi', text: str(c.text, 240), note: str(c.note, 300) };
+    if (F.who(c.by)) q.by = F.who(c.by);
     if (S.isImg(c.img)) q.img = c.img;
     if (c.type === 'person') {
       if (!q.img) return null;
@@ -44,14 +46,14 @@
   const setFile = d => JSON.stringify({ app: 'csaladi-kviz', v: 1, name: d.name, items: d.items.map(({ id, ...q }) => q) }, null, 1);
 
   /* Soronként: kérdés; jó válasz; rossz; rossz; rossz. Ha csak jó válasz van, beírós kérdés lesz. */
-  function parseLines(text, cat) {
+  function parseLines(text, cat, by) {
     const items = [], bad = [];
     for (const line of text.split(/\r?\n/)) {
       if (!line.trim()) continue;
       const [q, ...a] = line.split(line.includes('\t') ? '\t' : ';').map(x => x.trim().replace(/^"(.*)"$/, '$1')).filter(Boolean);
       const item = a.length > 4 ? null : cleanItem(a.length > 1
-        ? { type: 'choice', cat, text: q, options: a.map((t, i) => ({ text: t, ok: i === 0 })) }
-        : { type: 'text', cat, text: q, accept: a });
+        ? { type: 'choice', cat, by, text: q, options: a.map((t, i) => ({ text: t, ok: i === 0 })) }
+        : { type: 'text', cat, by, text: q, accept: a });
       if (item) items.push(item); else bad.push(line.trim());
     }
     return { items, bad };
@@ -66,18 +68,38 @@
     return a;
   }
 
-  /* Játékra kész kérdések. A fényképekhez a többi feltöltött névből kerülnek a rossz válaszok. */
-  function prepare(items, { count = 0, mix = true, rng = Math.random } = {}) {
+  /* Mely kérdések kerülnek játékba. teams: csapatonként a tagok nevei.
+     fair: minden csapattól ugyanannyi saját kérdés jön, így mindenki ugyanannyiszor pihen.
+     Ha valamelyik csapatban nincs kérdésíró, ez nem lehetséges, ilyenkor minden kérdés jöhet. */
+  function pick(items, { count = 0, mix = true, fair = true, teams = [], rng = Math.random } = {}) {
+    const own = q => teams.findIndex(t => q.by && t.includes(q.by));
+    let src = items.filter(q => playable(q) && (teams.length !== 1 || own(q) < 0));
+    if (mix) src = shuffle(src, rng);
+    const limit = count || src.length;
+    const groups = teams.map((_, i) => src.filter(q => own(q) === i));
+    const k = groups.length > 1 && fair ? Math.min(Math.floor(limit / teams.length), ...groups.map(g => g.length)) : 0;
+    if (!k) return src.slice(0, limit);
+    const free = src.filter(q => own(q) < 0).slice(0, limit - k * teams.length);
+    if (!mix) { const keep = new Set([...free, ...groups.flatMap(g => g.slice(0, k))]); return src.filter(q => keep.has(q)); }
+    /* Körönként minden csapattól egy: így senki sem pihen háromszor egymás után. */
+    const out = [];
+    for (let i = 0; i < k; i++) out.push(...shuffle(groups.map(g => g[i]), rng));
+    for (const q of free) out.splice(Math.floor(rng() * (out.length + 1)), 0, q);
+    return out;
+  }
+
+  /* Játékra kész kérdések. A fényképekhez a család és a többi feltöltött kép neveiből kerülnek a rossz válaszok. */
+  function prepare(items, opt = {}) {
+    const rng = opt.rng || Math.random;
     const pool = items.filter(playable);
     const names = [...new Map(pool.filter(q => q.type === 'person').map(q => [norm(q.name), q.name])).values()];
-    const picked = (mix ? shuffle(pool, rng) : pool).slice(0, count || undefined);
-    return picked.map(q => {
-      const base = { id: S.uid(), cat: q.cat, text: q.text, note: q.note || '', ...(q.img ? { img: q.img } : {}) };
+    return pick(items, opt).map(q => {
+      const base = { id: S.uid(), cat: q.cat, text: q.text, note: q.note || '', by: q.by || '', ...(q.img ? { img: q.img } : {}) };
       if (q.type === 'text') return { ...base, type: 'text', accept: q.accept };
       let options = q.options;
       if (q.type === 'person') {
         const used = new Set([norm(q.name)]), wrong = [];
-        for (const w of [...(q.wrong || []), ...shuffle(names, rng)]) {
+        for (const w of [...(q.wrong || []), ...shuffle(F.who(q.name) ? [...F.FAMILY, ...names] : names, rng)]) {
           if (wrong.length < 3 && !used.has(norm(w))) { used.add(norm(w)); wrong.push(w); }
         }
         if (!wrong.length) return { ...base, type: 'text', accept: [q.name] };
@@ -88,6 +110,6 @@
     });
   }
 
-  const api = { CATS, PERSON_TEXT, cleanItem, playable, parseSetFile, setFile, parseLines, norm, prepare };
+  const api = { CATS, PERSON_TEXT, cleanItem, playable, parseSetFile, setFile, parseLines, norm, pick, prepare };
   if (node) module.exports = api; else root.MV.questions = api;
 })(typeof window !== 'undefined' ? window : globalThis);

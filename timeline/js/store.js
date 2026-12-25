@@ -1,6 +1,7 @@
 /* Mentés a böngészőbe (IndexedDB), pakli-ellenőrzés, importálás. */
 (function (root) {
   'use strict';
+  const F = typeof module !== 'undefined' && module.exports ? require('../../js/family.js') : root.MV.family;
   let dbp;
   function db() {
     return dbp || (dbp = new Promise((ok, bad) => {
@@ -31,6 +32,7 @@
     const year = c.year === null || c.year === '' ? NaN : Number(c.year);
     if (!text || !Number.isInteger(year) || Math.abs(year) > 99999) return null;
     const card = { id: uid(), text, year, note: String(c.note ?? '').trim().slice(0, 300) };
+    if (F.who(c.by)) card.by = F.who(c.by);
     if (isImg(c.img)) card.img = c.img;
     return card;
   }
@@ -43,7 +45,7 @@
     if (!cards.length) throw new Error('A fájlban nincs egyetlen érvényes kártya sem.');
     return { id: uid(), name: String(d.name || 'Importált pakli').trim().slice(0, 60), cards, dropped: d.cards.length - cards.length };
   }
-  const deckFile = d => JSON.stringify({ app: 'mikor-volt', v: 1, name: d.name, cards: d.cards.map(({ text, year, note, img }) => ({ text, year, note, img })) }, null, 1);
+  const deckFile = d => JSON.stringify({ app: 'mikor-volt', v: 1, name: d.name, cards: d.cards.map(({ text, year, note, by, img }) => ({ text, year, note, by, img })) }, null, 1);
 
   /* "1969; Holdra szállás", "Holdra szállás<TAB>1969", "i. e. 44 Caesar halála" */
   function parseLines(text) {

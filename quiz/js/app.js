@@ -1,7 +1,7 @@
 /* A kvíz képernyői: kérdések szerkesztése, szoba, játék. */
 (function () {
   'use strict';
-  const { quiz: E, questions: Q, store: S, net: N } = window.MV;
+  const { quiz: E, questions: Q, store: S, net: N, family: F } = window.MV;
   const app = document.getElementById('app');
   const COLORS = ['#c8321f', '#1f7a5c', '#a3490a', '#8a2f86', '#0f6f94', '#5b6b12', '#b02a5e', '#4a4f5c'];
   const MAX_PLAYERS = 20, IMG_SIZE = 1000, LETTERS = 'ABCD';
@@ -84,9 +84,10 @@
   }
   function rules() {
     modal('Játékszabály', h('div', { cls: 'prose' },
-      h('p', {}, 'Először csak a kérdés látszik, pár másodperc múlva jönnek a válaszok is. Mindenki egyszer válaszolhat, módosítani nem lehet.'),
+      h('p', {}, 'Először csak a kérdés látszik, pár másodperc múlva jönnek a válaszok is. Minden csapat egyszer válaszolhat, módosítani nem lehet.'),
+      h('p', {}, 'Ha a kérdést a csapat egyik tagja írta, az a csapat annál a kérdésnél pihen.'),
       h('p', {}, 'A jó válasz legfeljebb 1000 pont. Gyorsasági pontozásnál az idő végére ez 500-ra csökken.'),
-      h('p', {}, 'Akinek nincs telefonja, hangosan mondja vagy leírja a tippjét. A megoldásnál a játékvezető bejelöli, ha eltalálta: ez 750 pont, gyorsasági pontozás nélkül 1000.')));
+      h('p', {}, 'Akiknél nincs telefon, hangosan mondják vagy leírják a tippjüket. A megoldásnál a játékvezető bejelöli, ha eltalálta: ez 750 pont, gyorsasági pontozás nélkül 1000.')));
   }
 
   function setsScreen() {
@@ -125,7 +126,7 @@
   }
 
   function editor(set) {
-    let editing = null, img = null, kind = PHOTO ? 'person' : 'choice', cat = 'csaladi';
+    let editing = null, img = null, kind = PHOTO ? 'person' : 'choice', cat = 'csaladi', by = '';
     const formBox = h('div', {}), list = h('ul', { cls: 'plain' }), head = h('h2', {});
     async function commit() {
       if (!set.name) { set.name = 'Saját kérdéssor'; name.value = set.name; }
@@ -138,6 +139,7 @@
     function form(q, focus) {
       editing = q; img = q?.img || null;
       if (q) { kind = isYesNo(q) ? 'yesno' : q.type; if (q.type !== 'person') cat = q.cat; }
+      let writer = q ? q.by || '' : by;
       const text = h('textarea', { id: 'qtext', rows: '2', maxlength: '240', placeholder: kind === 'person' ? Q.PERSON_TEXT : 'pl. Melyik városban ismerkedett meg Nagyi és Papa?' }, q?.text || '');
       const note = h('input', { id: 'qnote', maxlength: '300', value: q?.note || '', placeholder: 'A megoldásnál jelenik meg' });
       const catSel = h('select', { id: 'qcat', onchange: e => { cat = e.target.value; } }, Object.entries(Q.CATS).map(([v, t]) => h('option', { value: v, selected: v === cat }, t)));
@@ -179,7 +181,7 @@
       } else {
         const who = h('input', { id: 'qwho', maxlength: '80', value: q?.name || '', placeholder: 'pl. Nagyi' });
         const wrong = h('input', { id: 'qwrong', value: q?.wrong?.join(', ') || '', placeholder: 'pl. Kati néni, Zsuzsi' });
-        body = [field('qwho', 'Ki van a képen?', who), field('qwrong', 'Rossz válaszok, vesszővel (nem kötelező)', wrong), muted('Ha üresen hagyod, a többi feltöltött kép neveiből választ a játék.')];
+        body = [field('qwho', 'Ki van a képen?', who), field('qwrong', 'Rossz válaszok, vesszővel (nem kötelező)', wrong), muted('Ha üresen hagyod, a család neveiből választ a játék.')];
         read = () => !img ? 'Adj hozzá egy képet.' : !who.value.trim() ? 'Írd be, ki van a képen.'
           : { type: 'person', name: who.value, wrong: wrong.value.split(',').map(x => x.trim()).filter(Boolean) };
       }
@@ -191,7 +193,7 @@
         if (kind !== 'person' && !text.value.trim()) { toast('Írd be a kérdést.'); return text.focus(); }
         const r = read();
         if (typeof r === 'string') return toast(r);
-        const item = Q.cleanItem({ ...r, cat, text: text.value, note: note.value, img });
+        const item = Q.cleanItem({ ...r, cat, by: writer, text: text.value, note: note.value, img });
         if (editing) set.items[set.items.indexOf(editing)] = item; else set.items.push(item);
         await commit(); draw(); form(null, true);
       } },
@@ -199,6 +201,7 @@
         kind === 'person' && [prev, body],
         field('qtext', kind === 'person' ? 'A kérdés szövege (nem kötelező)' : 'Kérdés', text),
         kind !== 'person' && [body, prev],
+        h('div', { cls: 'field' }, field('qby', 'Ki írta?', F.author(h, 'qby', writer, v => { writer = v; if (!q) { by = v; byAll.value = v; } }))),
         h('div', { cls: kind === 'person' ? '' : 'two' },
           kind !== 'person' && h('div', { cls: 'field' }, field('qcat', 'Témakör', catSel)),
           h('div', { cls: 'field' }, field('qnote', 'Megjegyzés (nem kötelező)', note))),
@@ -208,6 +211,7 @@
       if ((q || focus) && kind !== 'person') text.focus();
     }
 
+    const byAll = F.author(h, 'byall', by, v => { by = v; const f = document.getElementById('qby'); if (f && !editing) { f.value = v; f.dispatchEvent(new Event('change')); } });
     /* Sok fénykép egyszerre: a fájlnévből lesz a név (Nagyi.jpg → Nagyi), ha nem gépi sorszám. */
     const many = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: async () => {
       const files = [...many.files]; many.value = '';
@@ -216,7 +220,7 @@
         toast(`Képek feldolgozása: ${i + 1}/${files.length}`);
         const base = f.name.replace(/\.[^.]*$/, '').replace(/_/g, ' ').trim();
         const guess = /\d{3,}|^(img|image|dsc|screenshot|whatsapp|kép)\b/i.test(base) ? '' : base.replace(/\s*\(?\d{1,2}\)?$/, '');
-        try { set.items.push(Q.cleanItem({ type: 'person', name: guess, img: await S.shrinkImage(f, IMG_SIZE) })); } catch (e) { console.warn(e); bad++; }
+        try { set.items.push(Q.cleanItem({ type: 'person', by, name: guess, img: await S.shrinkImage(f, IMG_SIZE) })); } catch (e) { console.warn(e); bad++; }
       }
       if (!files.length) return;
       if (await commit()) toast(`${files.length - bad} kép bekerült.` + (bad ? ` ${bad} képet nem tudott megnyitni a böngésző.` : ''));
@@ -229,7 +233,7 @@
         h('p', {}, 'Soronként egy kérdés, pontosvesszővel: kérdés; jó válasz; rossz; rossz; rossz. Ha csak a jó válasz van ott, beírós kérdés lesz. Excelből is bemásolhatod.'),
         ta, field('bcat', 'Témakör', c)),
       [['Mégsem', null, 'ghost'], ['Hozzáadom', async () => {
-        const { items, bad } = Q.parseLines(ta.value, c.value);
+        const { items, bad } = Q.parseLines(ta.value, c.value, by);
         set.items.push(...items); if (items.length) await commit(); draw();
         if (bad.length) modal('Kimaradt sorok', h('div', {}, h('p', {}, `${items.length} kérdés bekerült. Ezeket a sorokat nem tudtam értelmezni:`), h('pre', {}, bad.join('\n'))));
         else toast(`${items.length} kérdés bekerült.`);
@@ -239,7 +243,7 @@
       head.textContent = `Kérdések: ${set.items.length}`;
       list.replaceChildren(...(set.items.length ? set.items.map(q => h('li', { cls: 'card-line q-line' + (Q.playable(q) ? '' : ' todo') },
         q.img && h('img', { src: q.img, alt: '' }),
-        h('div', { cls: 'grow' }, h('strong', {}, q.text), h('span', { cls: 'muted' }, `${Q.CATS[q.cat]} · ${answerText(q)}`),
+        h('div', { cls: 'grow' }, h('strong', {}, q.text), h('span', { cls: 'muted' }, `${Q.CATS[q.cat]} · ${answerText(q)}${q.by ? ` · írta: ${q.by}` : ''}`),
           q.type === 'person' && !q.name && h('input', { 'aria-label': 'Ki van a képen?', placeholder: 'Írd be a nevet', maxlength: '80', onchange: async e => { q.name = e.target.value.trim(); await commit(); draw(); } })),
         h('div', { cls: 'row' }, btn('Szerkesztés', () => form(q), 'ghost small'),
           btn('Törlés', async () => { set.items.splice(set.items.indexOf(q), 1); if (editing === q) form(null); await commit(); draw(); }, 'ghost small', { 'aria-label': 'Törlés: ' + q.text }))))
@@ -247,7 +251,7 @@
     }
     show(h('main', { cls: 'page' }, pageHead('Kérdéssor szerkesztése', setsScreen),
       h('section', {}, field('sname', 'A kérdéssor neve', name)),
-      h('section', {}, h('h2', {}, 'Egyszerre többet'), h('div', { cls: 'row' }, btn('Sok fénykép feltöltése', () => many.click(), ''), btn('Kérdések beillesztése', bulk, 'ghost'), many),
+      h('section', {}, h('h2', {}, 'Egyszerre többet'), h('div', { cls: 'field' }, field('byall', 'Ki írta, amit most hozzáadsz?', byAll)), h('div', { cls: 'row' }, btn('Sok fénykép feltöltése', () => many.click(), ''), btn('Kérdések beillesztése', bulk, 'ghost'), many),
         muted('Ha a fénykép fájlneve a név (például Nagyi.jpg), azt már be sem kell írnod.')),
       h('section', {}, h('h2', {}, 'Egyesével'), formBox),
       h('section', {}, head, list)));
@@ -266,17 +270,18 @@
   const now = () => Date.now();
   const online = p => !p.key || !!G.net?.online(p.key);
 
-  function newPlayer(name, key = null) {
+  function newPlayer(name, key = null, members = []) {
     const free = COLORS.find(c => !G.players.some(p => p.color === c));
-    return { id: S.uid(), name, key, color: free || COLORS[G.players.length % COLORS.length] };
+    return { id: S.uid(), name, key, members, color: free || COLORS[G.players.length % COLORS.length] };
   }
   function openLobby(withPhones) {
     closeSession();
     const pr = local.get('quiz.prefs') || {};
     const off = (pr.off || []).filter(id => sets.some(s => s.id === id));
     G = { role: 'host', code: withPhones ? N.newCode() : null, ready: false, state: null, sent: new Map(), players: [],
-      opt: { off, cats: PHOTO ? ['kep'] : pr.cats || Object.keys(Q.CATS), count: pr.count ?? 15, seconds: pr.seconds ?? 20, speed: pr.speed ?? true, mix: pr.mix ?? true } };
-    for (const n of (pr.names?.length ? pr.names : withPhones ? [] : ['', ''])) G.players.push(newPlayer(n));
+      opt: { off, cats: PHOTO ? ['kep'] : pr.cats || Object.keys(Q.CATS), count: pr.count ?? 0, fair: pr.fair ?? true, seconds: pr.seconds ?? 20, speed: pr.speed ?? true, mix: pr.mix ?? true } };
+    const teams = F.load();
+    for (const t of (teams.length ? teams : withPhones ? [] : [{ name: '' }, { name: '' }])) G.players.push(newPlayer(t.name, null, t.members));
     if (withPhones) startHosting();
     stayAwake(); lobby();
   }
@@ -297,9 +302,11 @@
         let p = find(key);
         if (m.t === 'hello') {
           g.sent.delete(key);
+          const name = String(m.name || '').trim().slice(0, 16) || 'Névtelen';
+          if (!p && (p = F.sameName(g.players, name, x => !x.key || !g.net.online(x.key)))) { p.key = key; persist(); toast(`${p.name} csatlakozott.`); }
           if (!p) {
             if (g.players.length >= MAX_PLAYERS) { g.net.send(key, { t: 'full' }); return g.net.drop(key); }
-            p = newPlayer(String(m.name || '').trim().slice(0, 16) || 'Névtelen', key);
+            p = newPlayer(name, key);
             if (g.state) p.score = 0;
             g.players.push(p); persist();
             toast(`${p.name} csatlakozott.`);
@@ -307,19 +314,25 @@
           broadcast(); refresh();
         } else if (m.t === 'answer' && p && g.state) {
           if (E.act(g.state, { type: 'answer', pid: p.id, v: m.v }, now())) { sendTo(p); if (!closeIfDone()) refresh(); }
+        } else if (m.t === 'take' && p && !g.state) {
+          /* A telefon egy itt már felírt csapatot vesz át. */
+          const t = g.players.find(x => x.id === m.id && !x.key);
+          if (!t) return;
+          t.key = key;
+          if (p.members.length) p.key = null; else g.players.splice(g.players.indexOf(p), 1);
+          broadcast(); refresh();
         } else if (m.t === 'leave' && p) {
-          g.players.splice(g.players.indexOf(p), 1);
-          if (g.state) delete g.state.answers[p.id];
+          if (g.state || p.members.length) p.key = null; else g.players.splice(g.players.indexOf(p), 1);
           toast(`${p.name} kilépett.`);
           g.net.drop(key); persist(); broadcast(); refresh();
         }
       },
     });
   }
-  /* Ha minden elérhető telefon válaszolt, és nincs telefon nélküli játékos, nem várunk tovább. */
+  /* Ha minden elérhető telefon válaszolt, és telefon nélküli csapat legfeljebb pihen, nem várunk tovább. */
   function closeIfDone() {
     const s = G.state;
-    if (s?.phase !== 'ask' || !G.players.length || !G.players.every(p => p.key && (s.answers[p.id] || !online(p))) || !Object.keys(s.answers).length) return false;
+    if (s?.phase !== 'ask' || !G.players.length || !G.players.every(p => E.resting(s).includes(p.id) || p.key && (s.answers[p.id] || !online(p))) || !Object.keys(s.answers).length) return false;
     step({ type: 'next' }); return true;
   }
   function step(a) {
@@ -328,7 +341,7 @@
   }
   function sendTo(p) {
     if (!p.key || !G.net) return;
-    if (!G.state) return G.net.send(p.key, { t: 'lobby', name: p.name });
+    if (!G.state) return G.net.send(p.key, { t: 'lobby', name: p.name, members: p.members, free: G.players.filter(x => !x.key && x.name).map(x => ({ id: x.id, name: x.name, members: x.members })) });
     const v = E.view(G.state, now(), p.id);
     G.net.send(p.key, { t: 'state', v });
     if (v.q.hasImg && G.sent.get(p.key) !== v.q.id && online(p)) {
@@ -351,6 +364,7 @@
     if (!questions) { await S.del('quiz.save'); toast('Ezt a játékot nem lehet folytatni.'); return home(); }
     closeSession();
     G = { role: 'host', code: save.code, ready: false, opt: save.opt, sent: new Map(), players: save.state.players, state: { ...save.state, questions } };
+    G.players.forEach(p => { p.members = p.members || []; });
     E.resume(G.state, now());
     if (G.code) startHosting();
     startClock(); stayAwake(); renderHost();
@@ -381,10 +395,15 @@
     /* Névírás közben egy csatlakozó telefon ne vegye el a beviteli mezőt. */
     const typing = document.activeElement?.dataset?.pname;
     const pool = () => sets.filter(s => !L.off.includes(s.id)).flatMap(s => s.items).filter(q => Q.playable(q) && L.cats.includes(q.cat));
-    const info = h('p', { cls: 'muted' });
+    const info = h('p', { cls: 'muted info' });
+    const options = () => ({ count: L.count, mix: L.mix, fair: L.fair, teams: G.players.map(p => p.members) });
     const drawInfo = () => {
-      const n = pool().length, k = L.count ? Math.min(L.count, n) : n;
-      info.textContent = n ? `${n} kérdésből ${k} kerül a játékba.` : 'Ezzel a beállítással nincs egyetlen kérdés sem.';
+      const all = pool(), n = all.length, game = Q.pick(all, options()), teams = G.players;
+      const rest = teams.map(t => game.filter(q => F.wrote(t, q.by)).length), lost = [...new Set(all.map(q => q.by).filter(b => b && !teams.some(t => F.wrote(t, b))))];
+      const lines = [n ? `${n} kérdésből ${game.length} kerül a játékba.` : 'Ezzel a beállítással nincs egyetlen kérdés sem.'];
+      if (n && rest.some(Boolean)) lines.push(rest.every(x => x === rest[0]) ? `Minden csapat ${rest[0]} saját kérdésnél pihen.` : `Nem egyforma a pihenés: ${teams.map((t, i) => `${t.name || `${i + 1}. csapat`} ${rest[i]}`).join(', ')}. Akkor egyforma, ha minden csapatban van kérdésíró.`);
+      if (n && lost.length) lines.push(`Egyik csapatban sincs benne: ${lost.join(', ')}. Az ő kérdéseiket mindenki megkapja.`);
+      info.replaceChildren(...lines.map(t => h('span', {}, t)));
     };
     const check = (label, right, on, change) => h('label', { cls: 'pick' }, h('input', { type: 'checkbox', checked: on, onchange: e => { change(e.target.checked); drawInfo(); } }), h('span', { cls: 'grow' }, label), h('span', { cls: 'muted' }, right));
     const toggle = (arr, v, on) => on ? [...arr.filter(x => x !== v), v] : arr.filter(x => x !== v);
@@ -393,11 +412,13 @@
 
     function start() {
       const items = pool();
-      if (!G.players.length) return toast(G.code ? 'Még senki sem csatlakozott.' : 'Adj hozzá legalább egy játékost.');
+      if (!G.players.length) return toast(G.code ? 'Még senki sem csatlakozott.' : 'Adj hozzá legalább egy csapatot.');
       if (!items.length) return toast('Nincs kérdés. Válassz témakört vagy kérdéssort, vagy írj újakat.');
-      G.players.forEach((p, i) => { if (!p.name) p.name = `${i + 1}. játékos`; });
-      local.set('quiz.prefs', { ...(local.get('quiz.prefs') || {}), ...L, ...(PHOTO ? { cats: local.get('quiz.prefs')?.cats } : {}), names: G.players.filter(p => !p.key).map(p => p.name) });
-      const questions = Q.prepare(items, { count: L.count, mix: L.mix });
+      G.players.forEach((p, i) => { if (!p.name) p.name = `${i + 1}. csapat`; });
+      F.save(G.players);
+      local.set('quiz.prefs', { ...(local.get('quiz.prefs') || {}), ...L, ...(PHOTO ? { cats: local.get('quiz.prefs')?.cats } : {}) });
+      const questions = Q.prepare(items, options());
+      if (!questions.length) return toast('Ennek az egy csapatnak minden kérdés saját. Adj hozzá még egy csapatot.');
       G.state = E.create({ players: G.players, questions, seconds: L.seconds, speed: L.speed }, now());
       G.players = G.state.players;
       G.sent.clear();
@@ -405,11 +426,12 @@
       persist(); broadcast(); startClock(); renderHost();
     }
 
-    const plist = h('ul', { cls: 'plain players' }, G.players.map((p, i) => h('li', { style: { '--pc': p.color } }, h('span', { cls: 'dot' }),
-      p.key ? h('span', { cls: 'grow' }, p.name, !online(p) && h('span', { cls: 'muted' }, ' (nincs kapcsolat)'))
-        : h('input', { 'data-pname': p.id, 'aria-label': `${i + 1}. játékos neve`, maxlength: '16', placeholder: `${i + 1}. játékos`, value: p.name, oninput: e => { p.name = e.target.value.trim(); } }),
-      btn('Törlés', () => { G.players.splice(i, 1); if (p.key) { G.net.send(p.key, { t: 'gone' }); G.net.drop(p.key); } lobby(); }, 'ghost small', { 'aria-label': 'Játékos törlése' }))));
-    const add = btn(G.code ? 'Játékos telefon nélkül' : 'Játékos hozzáadása', () => { G.players.push(newPlayer('')); lobby(); document.querySelector('.players li:last-child input')?.focus(); }, 'ghost', { disabled: G.players.length >= MAX_PLAYERS });
+    const plist = h('ul', { cls: 'plain players teams' }, G.players.map((p, i) => h('li', { style: { '--pc': p.color } }, h('span', { cls: 'dot' }),
+      p.key ? h('span', { cls: 'grow' }, p.name, h('span', { cls: 'muted' }, online(p) ? ' (telefonnal)' : ' (nincs kapcsolat)'))
+        : h('input', { 'data-pname': p.id, 'aria-label': `${i + 1}. csapat neve`, maxlength: '16', placeholder: `${i + 1}. csapat neve`, value: p.name, oninput: e => { p.name = e.target.value.trim(); }, onchange: broadcast }),
+      btn('Törlés', () => { G.players.splice(i, 1); if (p.key) { G.net.send(p.key, { t: 'gone' }); G.net.drop(p.key); } broadcast(); lobby(); }, 'ghost small', { 'aria-label': 'Csapat törlése' }),
+      F.picker(h, G.players, p, () => { broadcast(); lobby(); }))));
+    const add = btn('Csapat hozzáadása', () => { G.players.push(newPlayer('')); lobby(); document.querySelector('.players li:last-child input')?.focus(); }, 'ghost', { disabled: G.players.length >= MAX_PLAYERS });
 
     let room = null;
     if (G.code) {
@@ -423,8 +445,8 @@
     const all = sets.filter(s => !L.off.includes(s.id)).flatMap(s => s.items).filter(Q.playable);
     const y = window.scrollY, was = !!document.querySelector('.start');
     show(h('main', { cls: 'page' }, pageHead(TITLE, home), room,
-      h('section', {}, h('h2', {}, `Játékosok: ${G.players.length}`),
-        muted(G.code ? 'Aki telefonnal csatlakozik, magától megjelenik. Akinek nincs, azt itt add hozzá.' : 'Mindenki hangosan vagy papíron tippel, a megoldásnál ti jelölitek be, ki találta el.'), plist, h('div', { cls: 'row' }, add)),
+      h('section', {}, h('h2', {}, `Csapatok: ${G.players.length}`),
+        muted(G.code ? 'Írd fel a csapatokat, és koppints a tagok nevére. Csapatonként egy telefon elég: belépés után kiválasztja, melyik csapaté.' : 'Koppints a tagok nevére. Mindenki hangosan vagy papíron tippel, a megoldásnál ti jelölitek be, ki találta el.'), plist, h('div', { cls: 'row' }, add)),
       h('section', {}, h('h2', {}, 'Kérdéssorok'),
         sets.length ? sets.map(s => check(s.name, String(count(s)), !L.off.includes(s.id), on => { L.off = toggle(L.off, s.id, !on); lobby(); })) : muted('Még nincs kérdéssorod.'),
         h('div', { cls: 'row' }, btn('Kérdések és képek szerkesztése', () => G.players.some(p => p.key)
@@ -435,6 +457,7 @@
         choice('Kérdések száma', 'count', [[0, 'Mind'], [5, '5'], [10, '10'], [15, '15'], [20, '20'], [30, '30']]),
         choice('Idő egy kérdésre', 'seconds', [[10, '10 másodperc'], [20, '20 másodperc'], [30, '30 másodperc'], [60, '1 perc'], [0, 'Nincs időkorlát']]),
         choice('Pontozás', 'speed', [[true, 'A gyorsabb többet kap'], [false, 'Minden jó válasz 1000']]),
+        choice('Saját kérdések', 'fair', [[true, 'Minden csapat ugyanannyit pihen'], [false, 'Minden kérdés jöjjön']]),
         choice('Sorrend', 'mix', [[true, 'Keverve'], [false, 'Ahogy beírtam']]))),
       h('div', { cls: 'start' }, btn('Kezdjük!', start, 'red big'))));
     drawInfo();
@@ -472,12 +495,15 @@
       if (q.img) main.push(h('div', { cls: 'q-img' }, h('img', { src: q.img, alt: 'A kérdéshez tartozó kép' })));
       if (v.q.options) main.push(optionEls(v, (cls, kids) => h('div', { cls }, kids)));
       else if (v.phase === 'ask') main.push(h('p', { cls: 'say' }, 'Írjátok be a választ!'));
+      const rest = s.players.filter(p => v.resting.includes(p.id));
+      if (rest.length && !v.solution) main.push(h('p', { cls: 'say rest' }, `Pihen: ${rest.map(p => p.name).join(', ')}. Ezt a kérdést közülük írta valaki.`));
       if (v.solution) {
         if (q.type === 'text') main.push(h('p', { cls: 'answer' }, v.solution.text));
         if (v.solution.note) main.push(h('p', { cls: 'say' }, v.solution.note));
+        if (v.solution.by) main.push(h('p', { cls: 'say' }, `Írta: ${v.solution.by}`));
         const mark = (p, label) => { const ok = !!s.answers[p.id]?.ok; return btn(label, () => step({ type: 'mark', pid: p.id, ok: !ok }), 'mark' + (ok ? ' on' : ''), { 'aria-pressed': String(ok) }); };
         const typed = q.type === 'text' ? s.players.filter(p => p.key && s.answers[p.id]) : [];
-        const locals = s.players.filter(p => !p.key);
+        const locals = s.players.filter(p => !p.key && !v.resting.includes(p.id));
         if (typed.length) main.push(h('div', { cls: 'marks' }, h('p', {}, 'Beírt válaszok. Koppints rá, ha mégis elfogadod:'), typed.map(p => mark(p, `${p.name}: ${s.answers[p.id].v}`))));
         if (locals.length) main.push(h('div', { cls: 'marks' }, h('p', {}, G.code ? 'Telefon nélkül ki találta el?' : 'Ki találta el?'), locals.map(p => mark(p, p.name))));
         const good = s.players.filter(p => p.key && s.answers[p.id]?.ok).map(p => p.name);
@@ -485,7 +511,7 @@
       }
       action = v.phase === 'ready' ? null : v.phase === 'ask' ? btn('Mutasd a megoldást', next, 'outl') : btn(v.i === v.n - 1 ? 'Végeredmény' : 'Állás', next, 'red big');
     }
-    const phones = s.players.filter(p => p.key).length;
+    const phones = s.players.filter(p => p.key && !v.resting.includes(p.id)).length;
     const el = h('main', { cls: 'quiz cloth p-' + v.phase },
       h('header', { cls: 'bar' }, btn('Kilépés', quit, 'outl small'), h('span', {}, `${v.i + 1}/${v.n} · ${Q.CATS[q.cat]}`), h('span', {}, G.code ? (G.ready ? G.code : G.netError ? 'Nincs kapcsolat' : 'Szoba nyitása…') : '')),
       clock(v), h('div', { cls: 'q-main' }, main),
@@ -496,7 +522,7 @@
     if (v.phase !== 'ask') el.querySelector('.q-foot .btn')?.focus({ preventScroll: true });
   }
   function quit() {
-    if (G.role === 'client') return modal('Kilépsz a szobából?', h('p', {}, 'A pontjaid elvesznek.'), [['Maradok', null, 'ghost'], ['Kilépek', G.leave, 'red']]);
+    if (G.role === 'client') return modal('Kilépsz a szobából?', h('p', {}, 'A csapatotokat a nagy képernyőnél viszik tovább.'), [['Maradok', null, 'ghost'], ['Kilépek', G.leave, 'red']]);
     modal('Kilépsz?', h('p', {}, G.state.phase === 'over' ? 'A játék véget ért.' : 'Az állást elmentettem, innen a kezdőlapról folytathatod.'), [['Maradok', null, 'ghost'], ['Kilépek', home, 'red']]);
   }
 
@@ -507,9 +533,9 @@
     show(h('main', { cls: 'page narrow' }, pageHead('Csatlakozás', home), h('form', { cls: 'sheet', onsubmit: e => {
       e.preventDefault();
       if (ci.value.length !== 5) { toast('A szobakód öt betű.'); return ci.focus(); }
-      if (!ni.value.trim()) { toast('Írd be a neved.'); return ni.focus(); }
+      if (!ni.value.trim()) { toast('Írd be a csapat nevét.'); return ni.focus(); }
       joinRoom(ci.value, ni.value.trim());
-    } }, h('label', { for: 'jc' }, 'Szobakód'), ci, h('label', { for: 'jn' }, 'A neved'), ni, h('button', { type: 'submit', cls: 'btn red big' }, 'Belépek'))));
+    } }, h('label', { for: 'jc' }, 'Szobakód'), ci, h('label', { for: 'jn' }, 'Csapatnév (vagy a neved)'), ni, h('button', { type: 'submit', cls: 'btn red big' }, 'Belépek'))));
     (code ? ni : ci).focus();
   }
   function joinRoom(code, name) {
@@ -527,9 +553,9 @@
       message: m => {
         if (G !== g) return;
         if (m.t === 'img') { if (S.isImg(m.data)) { imgs.clear(); imgs.set(m.id, m.data); renderClient(); } }
-        else if (m.t === 'lobby') { g.view = null; g.inLobby = true; renderClient(); }
+        else if (m.t === 'lobby') { g.view = null; g.inLobby = true; g.name = String(m.name || g.name); g.team = m; local.set('quiz.join', { code, name: g.name, key }); local.set('quiz.name', g.name); renderClient(); }
         else if (m.t === 'state') { g.view = m.v; g.at = now() + (m.v.left || 0); renderClient(); }
-        else if (m.t === 'full') end(`Ebben a szobában már ${MAX_PLAYERS} játékos van.`);
+        else if (m.t === 'full') end(`Ebben a szobában már ${MAX_PLAYERS} csapat van.`);
         else if (m.t === 'gone') end('A játékvezető kivett a játékból.');
       },
     });
@@ -540,26 +566,29 @@
     if (!v) {
       const text = g.status === 'missing' ? 'Nem találom ezt a szobát. Ellenőrizd a kódot, és hogy a szoba nyitva van-e. Közben újra próbálom.'
         : g.status !== 'open' || !g.inLobby ? 'Csatlakozás…' : 'Bent vagy! A játék a nagy képernyőről indul.';
-      return show(h('main', { cls: 'home cloth' }, h('div', { cls: 'home-in' }, h('h1', { cls: 'hub-title' }, g.name), h('p', { cls: 'lead', role: 'status' }, text), h('p', {}, `Szoba: ${g.code}`), btn('Kilépek', g.leave, 'outl'))));
+      return show(h('main', { cls: 'home cloth' }, h('div', { cls: 'home-in' }, h('h1', { cls: 'hub-title' }, g.name), h('p', { cls: 'lead', role: 'status' }, text), g.status === 'open' && g.team?.members?.length > 0 && h('p', {}, `Tagok: ${g.team.members.join(', ')}`),
+        g.status === 'open' && g.team?.free?.length > 0 && !g.team.members?.length && h('div', { cls: 'home-btns' }, h('p', {}, 'Melyik csapat telefonja ez?'), g.team.free.map(t => btn([h('strong', {}, t.name), t.members.length ? h('small', {}, t.members.join(', ')) : null].filter(Boolean), () => g.net.send({ t: 'take', id: t.id }), 'white team-btn'))),
+        h('p', {}, `Szoba: ${g.code}`), btn('Kilépek', g.leave, 'outl'))));
     }
     const key = v.i + v.phase, fresh = g.shown !== key; g.shown = key;
     if (v.phase === 'ready') g.typed = '';
-    const typing = document.activeElement?.id === 'typed', main = [], me = v.players.find(p => p.id === v.me);
+    const typing = document.activeElement?.id === 'typed', main = [], me = v.players.find(p => p.id === v.me), rest = v.resting.includes(v.me);
     const answer = x => { v.mine = { v: x }; g.net.send({ t: 'answer', v: x }); renderClient(); };
     if (v.phase === 'scores' || v.phase === 'over') {
       main.push(h('h2', { cls: 'big-title' }, v.phase === 'over' ? (me?.rank === 1 ? 'Te nyertél!' : `Vége! ${me?.rank}. lettél`) : `${me?.rank}. helyen állsz`), board(v));
     } else {
-      if (v.solution) main.push(h('p', { cls: 'result ' + (v.mine?.ok ? 'good' : 'bad') }, v.mine?.ok ? `Jó válasz! +${v.mine.points}` : v.mine ? 'Sajnos nem.' : 'Nem jött válasz.'));
+      if (rest) main.push(h('p', { cls: 'result rest' }, 'Most pihentek. Ezt a kérdést közületek írta valaki, ne súgjatok!'));
+      else if (v.solution) main.push(h('p', { cls: 'result ' + (v.mine?.ok ? 'good' : 'bad') }, v.mine?.ok ? `Jó válasz! +${v.mine.points}` : v.mine ? 'Sajnos nem.' : 'Nem jött válasz.'));
       main.push(h('div', { cls: 'q-card' }, h('h2', {}, v.q.text)));
       if (v.q.hasImg && imgs.has(v.q.id)) main.push(h('div', { cls: 'q-img' }, h('img', { src: imgs.get(v.q.id), alt: 'A kérdéshez tartozó kép' })));
-      if (v.phase === 'ready') main.push(h('p', { cls: 'say' }, 'Készülj, mindjárt jönnek a válaszok!'));
-      else if (v.q.options) main.push(optionEls(v, (cls, kids, i) => h('button', { type: 'button', cls, disabled: !!v.mine || v.phase !== 'ask', onclick: () => answer(i) }, kids)));
-      else if (v.phase === 'ask' && !v.mine) {
+      if (v.phase === 'ready') main.push(h('p', { cls: 'say' }, rest ? 'A többiek mindjárt válaszolnak.' : 'Készülj, mindjárt jönnek a válaszok!'));
+      else if (v.q.options) main.push(optionEls(v, (cls, kids, i) => h('button', { type: 'button', cls, disabled: rest || !!v.mine || v.phase !== 'ask', onclick: () => answer(i) }, kids)));
+      else if (v.phase === 'ask' && !v.mine && !rest) {
         const inp = h('input', { id: 'typed', maxlength: '80', autocomplete: 'off', 'aria-label': 'A válaszod', placeholder: 'A válaszod', value: g.typed, oninput: e => { g.typed = e.target.value; } });
         main.push(h('form', { cls: 'type', onsubmit: e => { e.preventDefault(); if (g.typed.trim()) answer(g.typed.trim()); } }, inp, h('button', { type: 'submit', cls: 'btn sun big' }, 'Küldés')));
       } else if (v.mine) main.push(h('p', { cls: 'say' }, `A te válaszod: ${v.mine.v}`));
       if (v.phase === 'ask' && v.mine) main.push(h('p', { cls: 'say' }, 'Elküldve, várjuk a többieket.'));
-      if (v.solution) main.push(v.q.type === 'text' && h('p', { cls: 'answer' }, v.solution.text), v.solution.note && h('p', { cls: 'say' }, v.solution.note));
+      if (v.solution) main.push(v.q.type === 'text' && h('p', { cls: 'answer' }, v.solution.text), v.solution.note && h('p', { cls: 'say' }, v.solution.note), v.solution.by && h('p', { cls: 'say' }, `Írta: ${v.solution.by}`));
     }
     v.left = v.left === null ? null : Math.max(0, g.at - now());
     const y = window.scrollY;

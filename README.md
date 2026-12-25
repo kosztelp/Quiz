@@ -20,13 +20,20 @@ Családi események: Mikor volt? → **Paklik és szerkesztő** → **Családi e
 
 **A feltöltött kérdések és képek csak abban a böngészőben vannak meg, ahol készültek.** Másik gépre a „Letöltés”, majd ott a „Betöltés fájlból” gombbal vihetők át. A letöltött fájlt ne tedd ebbe a repóba, ha nem szeretnéd, hogy a családi képek nyilvánosak legyenek.
 
+## Csapatok és kérdésírók
+
+- Az előkészítő képernyőn minden csapatnak neve és tagjai vannak. A tagok a család listájából választhatók (`js/family.js`), egy ember csak egy csapatban lehet. A csapatokat a kvíz és a Mikor volt? közösen megjegyzi abban a böngészőben.
+- Minden kérdésnél, képnél és eseménynél megadható, **ki írta**. A kvízben az ő csapata annál a kérdésnél pihen, a Mikor volt? játékban a csapat nem kapja meg az eseményt, és másnál sem vitathatja.
+- Alapból minden csapattól ugyanannyi kérdés kerül a kvízbe, így mindenki ugyanannyit pihen. Ehhez minden csapatba kell kérdésíró.
+- Fájlban az író a `by` mező, például `"by": "Juli"`.
+
 ## Játék
 
 - **Telefonokkal:** a szobát a nagy képernyőn kell megnyitni, a többiek QR-kóddal vagy szobakóddal lépnek be. Internet kell hozzá, és a szobát nyitó lapnak végig nyitva kell maradnia.
 - **Egy eszközön:** mindenki hangosan tippel, a megoldásnál kell bejelölni, ki találta el.
-- A kettő keverhető: a szobához telefon nélküli játékos is adható.
+- A kettő keverhető: a szobához telefon nélküli csapat is adható.
 
-A kvízben legfeljebb 20, a Mikor volt? játékban 8 játékos lehet.
+A kvízben legfeljebb 20, a Mikor volt? játékban 8 csapat lehet.
 
 ## Közzététel
 
@@ -37,6 +44,7 @@ Statikus oldal, nem kell fordítani. GitHub Pages: Settings → Pages → Deploy
 | Fájl | Feladata |
 | --- | --- |
 | `index.html` | közös kezdőlap |
+| `js/family.js` | családtagok, csapatok |
 | `quiz/js/questions.js` | kérdésfajták, témakörök, importálás, keverés |
 | `quiz/js/engine.js` | játékmenet, pontozás |
 | `quiz/js/app.js` | képernyők, szerkesztő, szoba |

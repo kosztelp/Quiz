@@ -108,3 +108,26 @@ test('tömeges bevitel és fájl', () => {
   assert.equal(d.cards.length, 6); assert.equal(d.dropped, 1); assert.equal(d.cards[5].img, undefined);
   assert.throws(() => S.parseDeckFile('{}')); assert.throws(() => S.parseDeckFile('null'));
 });
+test('a csapat nem kap a saját tagja által írt eseményt, és nem is vitathatja', () => {
+  const by = ['Juli', 'Papa'], teams = [{ id: 'a', name: 'A', members: ['Juli'] }, { id: 'b', name: 'B', members: ['Papa'] }, { id: 'c', name: 'C' }];
+  for (let n = 0; n < 60; n++) {
+    const s = E.create({ players: teams, target: 99, tokens: 2, cards: Array.from({ length: 20 }, (_, i) => ({ ...card(i), by: by[i % 2] })) });
+    let turns = 0;
+    while (s.phase !== 'over') {
+      const me = s.players[s.turn];
+      assert.ok(s.current && !me.members.includes(s.current.by));
+      if (n % 2 && turns === 0) { E.act(s, { type: 'skip', pid: me.id }); assert.ok(!me.members.includes(s.current.by)); }
+      const secret = E.view(s).current; assert.equal(secret.by, undefined);
+      E.act(s, { type: 'place', pid: me.id, gap: 0 });
+      for (const id of E.undecided(s).map(p => p.id)) assert.ok(!s.players.find(p => p.id === id).members.includes(s.current.by));
+      if (s.phase === 'challenge') E.act(s, { type: 'reveal' });
+      const next = E.view(s).next; E.act(s, { type: 'next' });
+      assert.equal(next, s.phase === 'over' ? null : s.players[s.turn].name);
+      assert.ok(++turns < 50);
+    }
+  }
+});
+test('az író neve megmarad mentéskor', () => {
+  const c = S.cleanCard({ text: 'x', year: 2000, by: 'h laci' });
+  assert.equal(S.parseDeckFile(S.deckFile({ name: 'n', cards: [c] })).cards[0].by, 'H. Laci');
+});

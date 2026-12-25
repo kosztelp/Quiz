@@ -1,6 +1,7 @@
 /* Játékszabályok. Tiszta logika: nincs benne se képernyő, se hálózat. */
 (function (root) {
   'use strict';
+  const { wrote } = typeof module !== 'undefined' && module.exports ? require('../../js/family.js') : root.MV.family;
   const MAX_TOKENS = 5;
 
   function shuffle(list, rng) {
@@ -28,15 +29,32 @@
     if (!players.length) throw new Error('Legalább egy játékos kell.');
     if (cards.length < players.length + 1) throw new Error('Kevés a kártya ennyi játékoshoz.');
     const deck = shuffle(cards, rng);
-    return {
-      players: players.map(p => ({ id: p.id, name: p.name, color: p.color, tokens, cards: [deck.pop()] })),
+    const s = {
+      players: players.map(p => ({ id: p.id, name: p.name, color: p.color, members: p.members || [], tokens, cards: [deck.pop()] })),
       target, tokensOn: tokens > 0,
-      current: deck.pop(), deck,
+      current: null, deck,
       turn: 0, phase: 'place',
       placement: null, guess: null, challenges: [], passes: [],
       result: null, winners: null,
     };
+    const first = nextTurn(s, 0);
+    if (first < 0) throw new Error('Minden kártyát a saját csapat írt.');
+    s.turn = first; s.current = draw(s, first);
+    return s;
   }
+
+  /* Egy csapat sosem kap olyan eseményt, amelyet a saját tagja írt. */
+  const canDraw = (s, i) => s.deck.some(c => !wrote(s.players[i], c.by));
+  function draw(s, i) {
+    const at = s.deck.findLastIndex(c => !wrote(s.players[i], c.by));
+    return at < 0 ? null : s.deck.splice(at, 1)[0];
+  }
+  /* Ki jön, from-tól kezdve; akinek már nem jut kártya, kimarad. -1, ha senkinek sem jut. */
+  function nextTurn(s, from) {
+    for (let k = 0; k < s.players.length; k++) { const i = (from + k) % s.players.length; if (canDraw(s, i)) return i; }
+    return -1;
+  }
+  const ended = s => s.players.some(p => p.cards.length >= s.target) || nextTurn(s, s.turn + 1) < 0;
 
   const active = s => s.players[s.turn];
   const byId = (s, pid) => s.players.find(p => p.id === pid);
@@ -46,7 +64,7 @@
     if (s.phase !== 'challenge') return [];
     const taken = 1 + s.challenges.length;
     if (taken >= active(s).cards.length + 1) return [];
-    return s.players.filter(p => p.id !== active(s).id && p.tokens > 0 &&
+    return s.players.filter(p => p.id !== active(s).id && p.tokens > 0 && !wrote(p, s.current.by) &&
       !s.passes.includes(p.id) && !s.challenges.some(c => c.pid === p.id));
   }
 
@@ -83,9 +101,9 @@
         if (!undecided(s).length) resolve(s);
         return true;
       case 'skip':
-        if (s.phase !== 'place' || !isActive || active(s).tokens < 1 || !s.deck.length) return false;
+        if (s.phase !== 'place' || !isActive || active(s).tokens < 1 || !canDraw(s, s.turn)) return false;
         active(s).tokens--;
-        s.current = s.deck.pop();
+        s.current = draw(s, s.turn);
         return true;
       case 'challenge':
         if (!undecided(s).some(p => p.id === a.pid) || !validGap(s, a.gap)) return false;
@@ -105,9 +123,9 @@
         return true;
       case 'next':
         if (s.phase !== 'reveal') return false;
-        if (s.players.some(p => p.cards.length >= s.target) || !s.deck.length) { finish(s); return true; }
-        s.turn = (s.turn + 1) % s.players.length;
-        s.current = s.deck.pop();
+        if (ended(s)) { finish(s); return true; }
+        s.turn = nextTurn(s, s.turn + 1);
+        s.current = draw(s, s.turn);
         s.placement = null; s.guess = null; s.challenges = []; s.passes = []; s.result = null;
         s.phase = 'place';
         return true;
@@ -120,14 +138,14 @@
   function view(s) {
     const strip = (c, secret) => {
       const v = { id: c.id, text: c.text, hasImg: !!c.img };
-      if (!secret) { v.year = c.year; v.note = c.note || ''; }
+      if (!secret) { v.year = c.year; v.note = c.note || ''; v.by = c.by || ''; }
       return v;
     };
     return {
       players: s.players.map(p => ({ id: p.id, name: p.name, color: p.color, tokens: p.tokens, cards: p.cards.map(c => strip(c)) })),
       target: s.target, tokensOn: s.tokensOn, turn: s.turn, phase: s.phase,
       current: s.current && strip(s.current, s.phase !== 'reveal'),
-      left: s.deck.length, placement: s.placement,
+      left: s.deck.length, canSkip: canDraw(s, s.turn), next: s.phase === 'over' || ended(s) ? null : s.players[nextTurn(s, s.turn + 1)].name, placement: s.placement,
       guess: s.phase === 'reveal' ? s.guess : null,
       challenges: s.challenges.slice(), undecided: undecided(s).map(p => p.id),
       result: s.result, winners: s.winners,

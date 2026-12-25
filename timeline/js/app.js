@@ -1,7 +1,7 @@
 /* Képernyők és játékmenet. */
 (function () {
   'use strict';
-  const { engine: E, store: S, net: N, builtinDecks } = window.MV;
+  const { engine: E, store: S, net: N, family: F, builtinDecks } = window.MV;
   const app = document.getElementById('app');
   const COLORS = ['#c8321f', '#1f7a5c', '#a3490a', '#8a2f86', '#0f6f94', '#5b6b12', '#b02a5e', '#4a4f5c'];
   const MAX_PLAYERS = 8;
@@ -92,6 +92,7 @@
     modal('Játékszabály', h('div', { cls: 'prose' },
       h('p', {}, 'Mindenki egy kártyával kezd. A soron lévő játékos kap egy új eseményt, évszám nélkül, és behúzza oda, ahová szerinte időben illik.'),
       h('p', {}, 'Ha jó a hely, a kártya az övé marad. Ha nem, elveszíti. Azonos évszámnál mindkét sorrend jó.'),
+      h('p', {}, 'Ha az eseményt a csapat egyik tagja írta, azt a csapat nem kapja meg, és másnál sem vitathatja.'),
       h('p', {}, 'Az nyer, aki először összegyűjti a beállított számú kártyát. Ha elfogy a pakli, a legtöbb kártya nyer.'),
       h('h3', {}, 'Zsetonok (kikapcsolható)'),
       h('ul', {},
@@ -138,7 +139,7 @@
 
   /* ---------- pakliszerkesztő ---------- */
   function editor(deck) {
-    let editing = null, img = null;
+    let editing = null, img = null, by = '';
     const list = h('ul', { cls: 'plain cards-list' }), count = h('h2', {});
     async function commit() {
       if (!deck.name.trim()) { deck.name = 'Saját pakli'; name.value = deck.name; }
@@ -150,6 +151,7 @@
     const year = h('input', { id: 'cyear', inputmode: 'numeric', maxlength: '5', placeholder: 'pl. 1998' });
     const bc = h('input', { type: 'checkbox', id: 'cbc' });
     const note = h('input', { id: 'cnote', maxlength: '300', placeholder: 'Felfedéskor jelenik meg' });
+    const writer = F.author(h, 'cby', '', v => { if (!editing) by = v; });
     const preview = h('div', { cls: 'img-prev' });
     const pick = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async () => {
       const f = pick.files[0]; pick.value = '';
@@ -165,7 +167,7 @@
     const cancel = btn('Mégsem', () => load(null), 'ghost');
     function load(c) {
       editing = c; img = c?.img || null;
-      text.value = c?.text || ''; year.value = c ? Math.abs(c.year) : ''; bc.checked = c ? c.year < 0 : false; note.value = c?.note || '';
+      text.value = c?.text || ''; year.value = c ? Math.abs(c.year) : ''; bc.checked = c ? c.year < 0 : false; note.value = c?.note || ''; writer.value = c ? c.by || '' : by;
       submit.textContent = c ? 'Módosítás mentése' : 'Kártya hozzáadása';
       cancel.hidden = !c; drawImg();
       if (c) { form.scrollIntoView({ block: 'center' }); text.focus(); }
@@ -175,7 +177,7 @@
       const y = year.value.trim();
       if (!text.value.trim()) { toast('Írd be, mi történt.'); return text.focus(); }
       if (!/^\d{1,5}$/.test(y)) { toast('Az évszám csak számjegyekből állhat, például 1998.'); return year.focus(); }
-      const c = S.cleanCard({ text: text.value, year: bc.checked ? -Number(y) : Number(y), note: note.value, img });
+      const c = S.cleanCard({ text: text.value, year: bc.checked ? -Number(y) : Number(y), note: note.value, by: writer.value, img });
       if (editing) deck.cards[deck.cards.indexOf(editing)] = c; else deck.cards.push(c);
       await commit(); load(null); draw(); text.focus();
     } },
@@ -184,21 +186,24 @@
         h('div', {}, h('label', { for: 'cyear' }, 'Évszám'), year),
         h('label', { cls: 'check' }, bc, 'időszámításunk előtt')),
       h('label', { for: 'cnote' }, 'Megjegyzés (nem kötelező)'), note,
+      h('label', { for: 'cby' }, 'Ki írta?'), writer,
       preview, pick, h('div', { cls: 'row' }, submit, cancel));
     function draw() {
       count.textContent = `Kártyák a pakliban: ${deck.cards.length}`;
       const sorted = deck.cards.slice().sort((a, b) => a.year - b.year);
       list.replaceChildren(...(sorted.length ? sorted.map(c => h('li', { cls: 'card-line', style: { '--era': era(c.year) } },
-        h('b', {}, fmtYear(c.year)), c.img ? h('img', { src: c.img, alt: '' }) : null, h('span', {}, c.text),
+        h('b', {}, fmtYear(c.year)), c.img ? h('img', { src: c.img, alt: '' }) : null, h('span', {}, c.text, c.by && h('small', { cls: 'muted' }, ` (írta: ${c.by})`)),
         h('div', { cls: 'row' }, btn('Szerkesztés', () => load(c), 'ghost small'),
           btn('Törlés', async () => { deck.cards.splice(deck.cards.indexOf(c), 1); if (editing === c) load(null); await commit(); draw(); }, 'ghost small', { 'aria-label': 'Törlés: ' + c.text }))))
         : [h('li', { cls: 'muted' }, 'Még üres. Az első kártyát fent tudod hozzáadni.')]));
     }
     function bulk() {
+      const who = F.author(h, 'bby', by, v => { by = v; });
       const ta = h('textarea', { rows: '9', 'aria-label': 'Események soronként', placeholder: '1998; Megszületett Anna\n2010; Beköltöztünk a házba' });
-      modal('Több kártya egyszerre', h('div', {}, h('p', {}, 'Soronként egy esemény: évszám, pontosvessző, szöveg. Excelből két oszlopot is bemásolhatsz.'), ta),
+      modal('Több kártya egyszerre', h('div', {}, h('p', {}, 'Soronként egy esemény: évszám, pontosvessző, szöveg. Excelből két oszlopot is bemásolhatsz.'), ta, h('label', { for: 'bby' }, 'Ki írta?'), who),
         [['Mégsem', null, 'ghost'], ['Hozzáadom', async () => {
           const { cards, bad } = S.parseLines(ta.value);
+          cards.forEach(c => { if (who.value) c.by = who.value; });
           deck.cards.push(...cards); if (cards.length) await commit(); draw();
           if (bad.length) modal('Kimaradt sorok', h('div', {}, h('p', {}, `${cards.length} kártya bekerült. Ezekben a sorokban nem találtam évszámot és szöveget:`), h('pre', {}, bad.join('\n'))));
           else toast(`${cards.length} kártya bekerült.`);
@@ -221,18 +226,18 @@
   const readJoin = () => { try { return JSON.parse(localStorage.getItem('mv.join')); } catch { return null; } };
   const put = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn(e); } };
 
-  function newPlayer(name, key = null) {
+  function newPlayer(name, key = null, members = []) {
     const used = G.lobby.players.map(p => p.color);
-    return { id: S.uid(), name, key, color: COLORS.find(c => !used.includes(c)) || COLORS[0] };
+    return { id: S.uid(), name, key, members, color: COLORS.find(c => !used.includes(c)) || COLORS[0] };
   }
   function openLobby(online, deckIds) {
     closeSession();
     const pr = readPrefs();
     const known = (pr.deckIds || []).filter(id => allDecks().some(d => d.id === id));
     G = { role: 'host', online, code: online ? N.newCode() : null, ready: false, state: null, sent: new Map(),
-      lobby: { players: [], deckIds: deckIds || (known.length ? known : [builtinDecks[0].id]), target: pr.target || 10, tokens: pr.tokens ?? 2 } };
-    const names = online ? [(pr.names || [])[0] || ''] : (pr.names?.length > 1 ? pr.names : ['', '']);
-    for (const n of names.slice(0, MAX_PLAYERS)) G.lobby.players.push(newPlayer(n));
+      lobby: { players: [], deckIds: deckIds || (known.length ? known : [builtinDecks[0].id]), target: pr.target || 5, tokens: pr.tokens ?? 2 } };
+    const teams = F.load();
+    for (const t of (teams.length ? teams : online ? [] : [{ name: '' }, { name: '' }]).slice(0, MAX_PLAYERS)) G.lobby.players.push(newPlayer(t.name, null, t.members));
     if (online) startHosting();
     lobby();
   }
@@ -251,21 +256,29 @@
         if (G !== g) return;
         if (m.t === 'hello') {
           g.sent.delete(key);
-          const p = g.lobby.players.find(x => x.key === key);
+          const name = String(m.name || '').trim().slice(0, 16) || 'Névtelen';
+          let p = g.lobby.players.find(x => x.key === key);
+          if (!p && (p = F.sameName(g.lobby.players, name, x => !x.key || !g.net.online(x.key)))) { p.key = key; persist(); toast(`${p.name} csatlakozott.`); }
           if (!p) {
             if (g.lobby.players.length >= MAX_PLAYERS) { g.net.send(key, { t: 'full' }); return g.net.drop(key); }
-            const name = String(m.name || '').trim().slice(0, 16) || 'Névtelen';
             g.lobby.players.push(newPlayer(name, key));
             toast(`${name} csatlakozott.` + (g.state ? ' A következő játékban már játszik.' : ''));
             persist();
           }
           broadcast(); refresh();
         } else if (m.t === 'act' && m.a && typeof m.a === 'object') hostAct(m.a, key);
+        else if (m.t === 'take' && !g.state) {
+          const L = g.lobby.players, p = L.find(x => x.key === key), t = L.find(x => x.id === m.id && !x.key);
+          if (!p || !t) return;
+          t.key = key;
+          if (p.members.length) p.key = null; else L.splice(L.indexOf(p), 1);
+          broadcast(); refresh();
+        }
         else if (m.t === 'leave') {
           const i = g.lobby.players.findIndex(x => x.key === key);
           if (i >= 0) {
             const p = g.lobby.players[i];
-            if (g.state) p.key = null; else g.lobby.players.splice(i, 1);
+            if (g.state || p.members.length) p.key = null; else g.lobby.players.splice(i, 1);
             toast(`${p.name} kilépett.`);
           }
           g.net.drop(key); persist(); broadcast(); refresh();
@@ -299,7 +312,7 @@
     for (const p of G.lobby.players) {
       if (!p.key) continue;
       if (!v) {
-        G.net.send(p.key, { t: 'lobby', me: p.id, players: G.lobby.players.map(x => ({ id: x.id, name: x.name || 'Névtelen', color: x.color })) });
+        G.net.send(p.key, { t: 'lobby', me: p.id, players: G.lobby.players.map(x => ({ id: x.id, name: x.name || 'Névtelen', color: x.color, members: x.members, free: !x.key && !!x.name })) });
         continue;
       }
       const sent = G.sent.get(p.key) || new Set(); G.sent.set(p.key, sent);
@@ -318,6 +331,7 @@
   function resume(save) {
     closeSession();
     G = { role: 'host', online: save.online, code: save.code, ready: false, state: save.state, lobby: save.lobby, sent: new Map() };
+    G.lobby.players.forEach(p => { p.members = p.members || []; });
     loadImages();
     if (G.online) startHosting();
     renderGame();
@@ -332,19 +346,20 @@
   function lobby() {
     if (document.activeElement?.dataset?.pname && G.lobbyEl?.isConnected) { G.lobbyPlayers?.(); return; }
     const L = G.lobby;
-    const plist = h('ul', { cls: 'plain players' });
+    const plist = h('ul', { cls: 'plain players teams' });
     const info = h('p', { cls: 'muted' });
-    const addBtn = btn(G.online ? 'Játékos ezen az eszközön' : 'Játékos hozzáadása', () => { L.players.push(newPlayer('')); drawPlayers(); plist.querySelector('li:last-child input')?.focus(); }, 'ghost');
+    const addBtn = btn('Csapat hozzáadása', () => { L.players.push(newPlayer('')); drawPlayers(); plist.querySelector('li:last-child input')?.focus(); }, 'ghost');
     const startBtn = btn('Keverés és kezdés', start, 'red big');
     function drawPlayers() {
       const focus = document.activeElement?.dataset?.pname;
       const row = new Map([...plist.children].map(li => [li.dataset.id, li]));
       plist.replaceChildren(...L.players.map((p, i) => {
         const li = h('li', { 'data-id': p.id, style: { '--pc': p.color } }, h('span', { cls: 'dot' }),
-          p.key ? h('span', { cls: 'grow' }, p.name, h('span', { cls: 'muted' }, G.net?.online(p.key) ? ' (saját eszközön)' : ' (nincs kapcsolat)'))
-            : (row.get(p.id)?.querySelector('input') || h('input', { 'data-pname': p.id, 'aria-label': `${i + 1}. játékos neve`, maxlength: '16', placeholder: `${i + 1}. játékos`, value: p.name, oninput: e => { p.name = e.target.value.trim(); if (G.online) broadcast(); } })),
+          p.key ? h('span', { cls: 'grow' }, p.name, h('span', { cls: 'muted' }, G.net?.online(p.key) ? ' (telefonnal)' : ' (nincs kapcsolat)'))
+            : (row.get(p.id)?.querySelector('input') || h('input', { 'data-pname': p.id, 'aria-label': `${i + 1}. csapat neve`, maxlength: '16', placeholder: `${i + 1}. csapat neve`, value: p.name, oninput: e => { p.name = e.target.value.trim(); if (G.online) broadcast(); } })),
           i > 0 && btn('Fel', () => { [L.players[i - 1], L.players[i]] = [p, L.players[i - 1]]; drawPlayers(); }, 'ghost small', { 'aria-label': 'Előrébb a sorrendben' }),
-          btn('Törlés', () => { L.players.splice(i, 1); if (p.key) { G.net.send(p.key, { t: 'gone' }); G.net.drop(p.key); } drawPlayers(); broadcast(); }, 'ghost small', { 'aria-label': 'Játékos törlése' }));
+          btn('Törlés', () => { L.players.splice(i, 1); if (p.key) { G.net.send(p.key, { t: 'gone' }); G.net.drop(p.key); } drawPlayers(); broadcast(); }, 'ghost small', { 'aria-label': 'Csapat törlése' }),
+          F.picker(h, L.players, p, () => { drawPlayers(); broadcast(); }));
         return li;
       }));
       if (focus) plist.querySelector(`[data-pname="${focus}"]`)?.focus();
@@ -358,12 +373,13 @@
     const pool = () => allDecks().filter(d => L.deckIds.includes(d.id)).flatMap(d => d.cards);
     function start() {
       const cards = pool();
-      if (!L.players.length) return toast('Adj hozzá legalább egy játékost.');
-      if (cards.length < L.players.length + 1) return toast(`Ennyi játékoshoz legalább ${L.players.length + 1} kártya kell. Válassz még paklit.`);
-      L.players.forEach((p, i) => { if (!p.name) p.name = `${i + 1}. játékos`; });
-      const locals = L.players.filter(p => !p.key).map(p => p.name);
-      put('mv.prefs', { names: locals, deckIds: L.deckIds, target: L.target, tokens: L.tokens });
-      G.state = E.create({ players: L.players, target: L.target, tokens: L.tokens, cards: cards.map(c => ({ id: S.uid(), text: c.text, year: c.year, note: c.note || '', ...(c.img ? { img: c.img } : {}) })) });
+      if (!L.players.length) return toast('Adj hozzá legalább egy csapatot.');
+      if (cards.length < L.players.length + 1) return toast(`Ennyi csapathoz legalább ${L.players.length + 1} kártya kell. Válassz még paklit.`);
+      L.players.forEach((p, i) => { if (!p.name) p.name = `${i + 1}. csapat`; });
+      if (L.players.every(p => cards.every(c => F.wrote(p, c.by)))) return toast('Minden eseményt ez a csapat írt. Adj hozzá még egy csapatot vagy paklit.');
+      F.save(L.players);
+      put('mv.prefs', { deckIds: L.deckIds, target: L.target, tokens: L.tokens });
+      G.state = E.create({ players: L.players, target: L.target, tokens: L.tokens, cards: cards.map(c => ({ id: S.uid(), text: c.text, year: c.year, note: c.note || '', by: c.by || '', ...(c.img ? { img: c.img } : {}) })) });
       G.sent.clear(); G.ui = null; loadImages(); persist(); broadcast(); renderGame();
     }
     const choice = (label, key, opts) => h('div', { cls: 'field' }, h('label', { for: 's-' + key }, label),
@@ -384,7 +400,7 @@
         link && qr);
     }
     const el = G.lobbyEl = h('main', { cls: 'page' }, pageHead(G.online ? 'Szoba' : 'Játék egy eszközön', home), room,
-      h('section', {}, h('h2', {}, 'Játékosok'), h('p', { cls: 'muted' }, G.online ? 'Ha ez a képernyő csak az asztal, töröld magad a listából. Akinek nincs telefonja, azt itt add hozzá.' : 'Ebben a sorrendben ültök az asztal körül.'), plist, h('div', { cls: 'row' }, addBtn)),
+      h('section', {}, h('h2', {}, 'Csapatok'), h('p', { cls: 'muted' }, 'Ebben a sorrendben jönnek. Koppints a tagok nevére: a csapat nem kapja meg a saját tagja eseményeit.' + (G.online ? ' Csapatonként egy telefon elég: belépés után kiválasztja, melyik csapaté.' : '')), plist, h('div', { cls: 'row' }, addBtn)),
       h('section', {}, h('h2', {}, 'Paklik'),
         myDecks.map(deckRow), builtinDecks.map(deckRow), info),
       h('section', { cls: 'two' },
@@ -406,9 +422,9 @@
       h('form', { cls: 'sheet', onsubmit: e => {
         e.preventDefault();
         if (ci.value.length !== 5) { toast('A szobakód öt betű.'); return ci.focus(); }
-        if (!ni.value.trim()) { toast('Írd be a neved.'); return ni.focus(); }
+        if (!ni.value.trim()) { toast('Írd be a csapat nevét.'); return ni.focus(); }
         joinRoom(ci.value, ni.value.trim());
-      } }, h('label', { for: 'jc' }, 'Szobakód'), ci, h('label', { for: 'jn' }, 'A neved'), ni,
+      } }, h('label', { for: 'jc' }, 'Szobakód'), ci, h('label', { for: 'jn' }, 'Csapatnév (vagy a neved)'), ni,
         h('button', { type: 'submit', cls: 'btn red big' }, 'Belépek'))));
     (code ? ni : ci).focus();
   }
@@ -427,9 +443,9 @@
       message: m => {
         if (G !== g) return;
         if (m.t === 'img') { if (S.isImg(m.data)) imgs.set(m.id, m.data); }
-        else if (m.t === 'lobby') { g.view = null; g.lobby = m; wait(); }
+        else if (m.t === 'lobby') { g.view = null; g.lobby = m; const me = m.players.find(p => p.id === m.me); if (me) put('mv.join', { code, name: me.name, key }); wait(); }
         else if (m.t === 'state') { g.view = m.v; g.owned = m.owned; g.offline = m.offline; renderGame(); }
-        else if (m.t === 'full') end(`Ebben a szobában már ${MAX_PLAYERS} játékos van.`);
+        else if (m.t === 'full') end(`Ebben a szobában már ${MAX_PLAYERS} csapat van.`);
         else if (m.t === 'gone') end('A szoba gazdája kivett a játékból.');
       },
     });
@@ -438,6 +454,10 @@
         : g.status !== 'open' || !g.lobby ? 'Csatlakozás…' : 'Bent vagy. A játékot a szoba gazdája indítja el.';
       show(h('main', { cls: 'page narrow' }, h('h1', {}, `Szoba: ${code}`), h('p', { role: 'status' }, text),
         g.lobby && h('ul', { cls: 'plain players' }, g.lobby.players.map(p => h('li', { style: { '--pc': p.color } }, h('span', { cls: 'dot' }), p.name + (p.id === g.lobby.me ? ' (te)' : '')))),
+        (() => {
+          const me = g.status === 'open' && g.lobby?.players.find(p => p.id === g.lobby.me), free = g.lobby?.players.filter(p => p.free) || [];
+          return me && !me.members.length && free.length > 0 && h('section', {}, h('h2', {}, 'Melyik csapat telefonja ez?'), free.map(t => btn([h('strong', {}, t.name), t.members.length ? h('small', {}, t.members.join(', ')) : null].filter(Boolean), () => g.net.send({ t: 'take', id: t.id }), 'team-btn')));
+        })(),
         btn('Kilépek', leave, 'ghost')));
     }
     wait();
@@ -526,7 +546,7 @@
       const r = v.result;
       const verdict = r.ok ? 'Jó helyre került!' : r.stolenBy ? `${name(r.stolenBy)} viszi a kártyát!` : 'Nem ide való.';
       u.center.replaceChildren(h('div', { cls: 'reveal ' + (r.ok ? 'good' : 'bad') }, cardEl(c, 'big' + (u.revealed === key ? '' : ' flip')),
-        h('p', { cls: 'verdict' }, verdict), c.note && h('p', { cls: 'note' }, c.note)));
+        h('p', { cls: 'verdict' }, verdict), c.note && h('p', { cls: 'note' }, c.note), c.by && h('p', { cls: 'note' }, `Írta: ${c.by}`)));
       u.revealed = key;
     } else if (v.phase === 'place' && u.draft === null) {
       const el = cardEl(c, 'big' + (mine ? ' grab' : '') + (newTurn ? ' deal' : ''));
@@ -577,7 +597,7 @@
             const t = u.guess.trim();
             act({ type: 'place', pid: me.id, gap: u.draft, guess: /^-?\d{1,5}$/.test(t) ? Number(t) : null });
           }, 'red'), btn('Vissza', () => { u.draft = null; renderGame(); }, 'quiet'));
-        } else if (v.tokensOn && me.tokens > 0 && v.left > 0) A.push(btn('Másik kártyát kérek (1 zseton)', () => act({ type: 'skip', pid: me.id }), 'quiet'));
+        } else if (v.tokensOn && me.tokens > 0 && v.canSkip) A.push(btn('Másik kártyát kérek (1 zseton)', () => act({ type: 'skip', pid: me.id }), 'quiet'));
       }
     } else if (v.phase === 'challenge') {
       const minePending = v.undecided.filter(id => owned.includes(id)), wait = v.undecided.filter(id => !owned.includes(id));
@@ -591,9 +611,9 @@
         else if (G.role === 'host') A.push(btn('Nem várunk, felfedés', () => act({ type: 'reveal' }), 'quiet'));
       }
     } else if (v.phase === 'reveal') {
-      const r = v.result, last = v.left === 0 || v.players.some(p => p.cards.length >= v.target);
+      const r = v.result, last = v.next === null;
       u.status.replaceChildren(who, h('span', {}, `${r.ok ? 'megtartja a kártyát' : 'nem kap kártyát'}: ${fmtYear(c.year)}.` + (r.exact ? ' Pontos évszám, jár érte a zseton!' : v.guess !== null ? ` A tippje ${fmtYear(v.guess)} volt.` : '')));
-      if (mine || G.role === 'host') A.push(btn(last ? 'Eredmény' : `Következő: ${v.players[(v.turn + 1) % n].name}`, () => act({ type: 'next' }), 'red'));
+      if (mine || G.role === 'host') A.push(btn(last ? 'Eredmény' : `Következő: ${v.next}`, () => act({ type: 'next' }), 'red'));
     } else u.status.replaceChildren(h('b', {}, 'Vége a játéknak.'));
     u.actions.replaceChildren(...A);
 

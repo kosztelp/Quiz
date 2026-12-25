@@ -97,3 +97,42 @@ test('holtverseny azonos helyezés', () => {
   s.players[0].score = 5; s.players[1].score = 5; s.players[2].score = 1;
   assert.deepEqual(E.view(s, 0).players.map(p => p.rank), [1, 1, 3]);
 });
+
+/* ---------- csapatok ---------- */
+const F = require('../../js/family.js');
+const by = (name, n) => Array.from({ length: n }, (_, i) => Q.cleanItem({ type: 'text', text: name + i, accept: ['x'], by: name }));
+
+test('név felismerése írásmódtól függetlenül, a két Laci külön marad', () => {
+  assert.equal(F.who('h laci'), 'H. Laci'); assert.equal(F.who('A.LACI'), 'A. Laci');
+  assert.equal(F.who('agota'), 'Ágota'); assert.equal(F.who('Laci'), ''); assert.equal(F.FAMILY.length, 14);
+  assert.equal(Q.cleanItem({ type: 'text', text: 'k', accept: ['v'], by: 'juli' }).by, 'Juli');
+});
+test('az író csapata pihen: nem válaszolhat és pontot sem kaphat', () => {
+  const s = E.create({ players: [{ id: 'a', name: 'A', key: null, members: ['Juli'] }, { id: 'b', name: 'B', key: 'y', members: ['Papa'] }], questions: [{ ...typed, by: 'Juli' }], seconds: 20 }, 0);
+  E.act(s, { type: 'next' }, 0);
+  assert.ok(!E.act(s, { type: 'answer', pid: 'a', v: 'papa' }, 0));
+  assert.ok(E.act(s, { type: 'answer', pid: 'b', v: 'papa' }, 0));
+  assert.deepEqual(E.view(s, 0, 'a').resting, ['a']);
+  assert.ok(!JSON.stringify(E.view(s, 0, 'b').q).includes('Juli'));
+  E.act(s, { type: 'next' }, 0);
+  assert.ok(!E.act(s, { type: 'mark', pid: 'a', ok: true }, 0));
+  assert.equal(E.view(s, 0).solution.by, 'Juli');
+});
+test('minden csapat ugyanannyit pihen, és senki sem háromszor egymás után', () => {
+  const teams = [['Juli', 'Peti'], ['Milán', 'Papa'], ['Fanni']], items = [...by('Juli', 5), ...by('Peti', 4), ...by('Milán', 7), ...by('Fanni', 6), ...by('Anita', 2)];
+  const owner = q => teams.findIndex(t => t.includes(q.by));
+  for (let n = 0; n < 50; n++) {
+    const p = Q.pick(items, { teams }), o = p.map(owner);
+    assert.deepEqual([0, 1, 2].map(i => o.filter(x => x === i).length), [6, 6, 6]);
+    assert.equal(p.length, 20); assert.equal(new Set(p).size, 20);
+    assert.ok(!o.some((x, i) => x >= 0 && x === o[i + 1] && x === o[i + 2]));
+  }
+  assert.equal(Q.pick(items, { teams, count: 10 }).length, 10);
+  assert.equal(Q.pick(items, { teams, fair: false }).length, 24);
+  assert.equal(Q.pick(items, { teams: [...teams, ['Zsuzsi']] }).length, 24, 'író nélküli csapatnál minden kérdés jöhet');
+  assert.equal(Q.pick(items, { teams: [['Juli']] }).filter(q => q.by === 'Juli').length, 0);
+});
+test('családtag képéhez a család neveiből jönnek a rossz válaszok', () => {
+  const [q] = Q.prepare([Q.cleanItem(person('Papa'))]);
+  assert.equal(q.options.length, 4); assert.ok(q.options.every(o => F.FAMILY.includes(o.text)));
+});

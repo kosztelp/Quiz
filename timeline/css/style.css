@@ -85,6 +85,13 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);flex:none}
 .page .pick+.pick{margin-top:-12px}
 .dot{width:20px;height:20px;border-radius:50%;background:var(--pc);flex:none}
 .players input{flex:1;min-width:0}
+.teams li{flex-wrap:wrap;padding:14px 0}
+.members{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+.member{min-height:40px;padding:4px 13px;border:2px solid #d59aa5;border-radius:99px;background:#fff;cursor:pointer;touch-action:manipulation}
+.member.on{background:var(--indigo);border-color:var(--indigo);color:#fff;font-weight:700}
+.member:disabled{opacity:.4;cursor:default;text-decoration:line-through}
+.team-btn{display:grid;justify-items:center;line-height:1.25}
+.team-btn small{font-weight:400}
 .start{position:sticky;bottom:0;display:grid;background:var(--linen);padding:10px 0 14px;z-index:2}
 .room{display:flex!important;align-items:center;gap:20px!important;border-radius:14px;padding:20px;background-image:none}
 .code{font:400 clamp(42px,12vw,68px)/1.1 var(--slab);letter-spacing:.06em}
