@@ -49,10 +49,21 @@ const ev = {
   'Janis': [[1968, 'A családi kecske bejut a tanácsházára'], [1985, 'Zsolti megnyitja a hóemberkölcsönzőt'], [1991, 'Megjön az első színes tévé, mindenki a reklámot nézi'], [2008, 'Fanni véletlenül zöldre festi a macskát'], [2019, 'A rénszarvasos pulóverek éve']],
   'Peti': [[1972, 'Zsuzsi egy tonna homokot nyer a tombolán'], [1989, 'Vízre száll a Töltött Káposzta nevű hajó, és el is süllyed'], [2003, 'Ágota megnyeri a kacsatánc-bajnokságot'], [2011, 'Elveszett a fa talpa, egész karácsonykor tartják a fát'], [2024, 'Megszületik az ötlet: legyen családi karácsonyi játék']],
 };
+const sl = (w, ok, ...bad) => { const { by, ...q } = c('', `Mit jelent: „${w}”?`, ok, ...bad); return q; };
+const szleng = [
+  sl('lóvé', 'Pénz', 'Lovaglás', 'Szerelem', 'Kávé'),
+  sl('bringa', 'Bicikli', 'Lánchíd', 'Edzés', 'Cipő'),
+  sl('cringe', 'Kínos', 'Vicces', 'Drága', 'Fáradt'),
+  sl('dzsuva', 'Kosz', 'Buli', 'Meleg étel', 'Eső'),
+  sl('random', 'Véletlenszerű', 'Gyors', 'Unalmas', 'Titkos'),
+  sl('vágod?', 'Érted?', 'Kéred?', 'Fázol?', 'Jössz?'),
+  sl('kajak', 'Tényleg, komolyan', 'Éhes', 'Hangos', 'Lassan'),
+  { type: 'text', text: 'Írd be: mit jelent a „zsé”?', accept: ['Pénz'] },
+];
 const cards = Object.entries(ev).flatMap(([by, l]) => l.map(([year, text]) => ({ text, year, by })));
-module.exports = { items, cards };
+module.exports = { items, cards, szleng };
 if (require.main === module) {
-  const data = { quiz: { app: 'csaladi-kviz', v: 1, name: 'Demó kérdések (kitalált)', items }, deck: { app: 'mikor-volt', v: 1, name: 'Demó események (kitalált)', cards } };
+  const data = { quiz: { app: 'csaladi-kviz', v: 1, name: 'Demó kérdések (kitalált)', items }, szleng: { app: 'csaladi-kviz', v: 1, name: 'Demó szleng', items: szleng }, deck: { app: 'mikor-volt', v: 1, name: 'Demó események (kitalált)', cards } };
   fs.writeFileSync(path.join(__dirname, 'data.js'), '/* Készítette: demo/build.js. Minden családi adat kitalált. */\nwindow.MV_SAMPLE = ' + JSON.stringify(data) + ';\n');
   console.log(items.length, 'kérdés,', items.filter(q => q.type === 'person').length, 'kép,', cards.length, 'esemény');
 }

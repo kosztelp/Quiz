@@ -1,10 +1,14 @@
 # Családi karácsony
 
-Három játék a böngészőben, közös kezdőlappal:
+Három játék és egy bónusz a böngészőben, közös kezdőlappal:
 
 - **Kvíz** (`quiz/`): családi és műveltségi kérdések. A kérdés a nagy képernyőn látszik, a válasz a telefonokról jön.
 - **Ki van a képen?** (`quiz/?mod=kep`): ugyanaz a kvíz, csak fényképekkel. A képek a sima kvízbe is bekeverhetők a „Ki van a képen?” témakörrel.
 - **Mikor volt?** (`timeline/`): idővonalas játék saját eseményekkel, a [kosztelp/timeline](https://github.com/kosztelp/timeline) másolata.
+
+Bónusz:
+
+- **Szlengkitaláló** (`szleng/`): a kvíz motorja, de külön játékként. Mindenki egyedül játszik, QR-kóddal lép be a telefonjáról. Saját kérdéssorai, szobái és mentése vannak, a családi kvíz kérdéseivel nem keveredik. A fájlformátuma ugyanaz, mint a kvízé.
 
 ## Kérdések feltöltése
 
