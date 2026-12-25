@@ -53,3 +53,7 @@ Statikus oldal, nem kell fordítani. GitHub Pages: Settings → Pages → Deploy
 A kvíz a `timeline/` mappából használja a mentést (`store.js`), a hálózatot (`net.js`), az alap stíluslapot, a betűket és a külső könyvtárakat.
 
 Tesztek: `node --test`
+
+## Demó ág
+
+Ez a `demo` ág csak kipróbálásra való: a családi kérdések, az események és a képeken szereplő emberek kitaláltak. A végleges játék a `main` ágon van, ezt ne olvaszd bele. A demó külön tárolóba ment, így nem keveredik az éles játék adataival. A tartalom a `demo/build.js`-ben módosítható, utána: `node demo/build.js`.

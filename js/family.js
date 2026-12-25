@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const FAMILY = ['Milán', 'Fanni', 'H. Laci', 'Ibolya', 'Juli', 'Blanka', 'Janis', 'A. Laci', 'Ágota', 'Zsolti', 'Anita', 'Peti', 'Zsuzsi', 'Papa'];
-  const KEY = 'family.teams';
+  const KEY = 'demo.family.teams';
   const norm = s => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
   /* A listában szereplő név, bárhogy írták („h laci” → „H. Laci”); ismeretlenre üres. */

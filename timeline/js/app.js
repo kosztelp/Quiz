@@ -222,8 +222,8 @@
   let G = null;
   let drag = null;
   function closeSession() { if (G && G.net) G.net.stop(); G = null; drag?.cancel(); }
-  const readPrefs = () => { try { return JSON.parse(localStorage.getItem('mv.prefs')) || {}; } catch { return {}; } };
-  const readJoin = () => { try { return JSON.parse(localStorage.getItem('mv.join')); } catch { return null; } };
+  const readPrefs = () => { try { return JSON.parse(localStorage.getItem('demo.mv.prefs')) || {}; } catch { return {}; } };
+  const readJoin = () => { try { return JSON.parse(localStorage.getItem('demo.mv.join')); } catch { return null; } };
   const put = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn(e); } };
 
   function newPlayer(name, key = null, members = []) {
@@ -378,7 +378,7 @@
       L.players.forEach((p, i) => { if (!p.name) p.name = `${i + 1}. csapat`; });
       if (L.players.every(p => cards.every(c => F.wrote(p, c.by)))) return toast('Minden eseményt ez a csapat írt. Adj hozzá még egy csapatot vagy paklit.');
       F.save(L.players);
-      put('mv.prefs', { deckIds: L.deckIds, target: L.target, tokens: L.tokens });
+      put('demo.mv.prefs', { deckIds: L.deckIds, target: L.target, tokens: L.tokens });
       G.state = E.create({ players: L.players, target: L.target, tokens: L.tokens, cards: cards.map(c => ({ id: S.uid(), text: c.text, year: c.year, note: c.note || '', by: c.by || '', ...(c.img ? { img: c.img } : {}) })) });
       G.sent.clear(); G.ui = null; loadImages(); persist(); broadcast(); renderGame();
     }
@@ -432,18 +432,18 @@
     closeSession();
     const last = readJoin();
     const key = last?.code === code && last.key ? last.key : S.uid() + S.uid();
-    put('mv.join', { code, name, key });
+    put('demo.mv.join', { code, name, key });
     const g = G = { role: 'client', online: true, code, status: 'connecting', view: null, owned: [], offline: [] };
     imgs.clear();
-    const leave = () => { put('mv.join', null); g.net.send({ t: 'leave' }); g.net.stop(); g.net = null; home(); };
+    const leave = () => { put('demo.mv.join', null); g.net.send({ t: 'leave' }); g.net.stop(); g.net = null; home(); };
     g.leave = leave;
-    const end = text => { put('mv.join', null); home(); toast(text); };
+    const end = text => { put('demo.mv.join', null); home(); toast(text); };
     g.net = N.join(code, key, name, {
       status: st => { if (G !== g) return; g.status = st; g.view ? renderGame() : wait(); },
       message: m => {
         if (G !== g) return;
         if (m.t === 'img') { if (S.isImg(m.data)) imgs.set(m.id, m.data); }
-        else if (m.t === 'lobby') { g.view = null; g.lobby = m; const me = m.players.find(p => p.id === m.me); if (me) put('mv.join', { code, name: me.name, key }); wait(); }
+        else if (m.t === 'lobby') { g.view = null; g.lobby = m; const me = m.players.find(p => p.id === m.me); if (me) put('demo.mv.join', { code, name: me.name, key }); wait(); }
         else if (m.t === 'state') { g.view = m.v; g.owned = m.owned; g.offline = m.offline; renderGame(); }
         else if (m.t === 'full') end(`Ebben a szobában már ${MAX_PLAYERS} csapat van.`);
         else if (m.t === 'gone') end('A szoba gazdája kivett a játékból.');
@@ -687,7 +687,7 @@
 
   /* ---------- indulás ---------- */
   (async () => {
-    try { myDecks = (await S.get('decks')) || [{ id: S.uid(), name: 'Családi események', cards: [] }]; } catch (e) { console.warn(e); toast('A böngésző nem enged menteni, a paklijaid csak a lap bezárásáig maradnak meg.'); }
+    try { myDecks = (await S.get('decks')) || [{ ...S.parseDeckFile(JSON.stringify(window.MV_SAMPLE.deck)), id: 'demo' }]; } catch (e) { console.warn(e); toast('A böngésző nem enged menteni, a paklijaid csak a lap bezárásáig maradnak meg.'); }
     const code = N.cleanCode(new URLSearchParams(location.search).get('szoba'));
     if (code.length === 5) {
       history.replaceState(null, '', location.pathname);

@@ -69,7 +69,7 @@
     if (/szoba=/.test(location.search)) setUrl(null);
     let save = null;
     try { save = await S.get('quiz.save'); } catch (e) { console.warn(e); }
-    const joined = local.get('quiz.join');
+    const joined = local.get('demo.quiz.join');
     show(h('main', { cls: 'home cloth' }, h('div', { cls: 'home-in' },
       h('h1', { cls: 'hub-title' }, TITLE),
       h('p', { cls: 'lead' }, PHOTO ? 'A fénykép a nagy képernyőn, a tippek a telefonokon. Ki ismeri fel először?' : 'A kérdés a nagy képernyőn, a válasz a telefonokon. A gyorsabb jó válasz többet ér.'),
@@ -276,7 +276,7 @@
   }
   function openLobby(withPhones) {
     closeSession();
-    const pr = local.get('quiz.prefs') || {};
+    const pr = local.get('demo.quiz.prefs') || {};
     const off = (pr.off || []).filter(id => sets.some(s => s.id === id));
     G = { role: 'host', code: withPhones ? N.newCode() : null, ready: false, state: null, sent: new Map(), players: [],
       opt: { off, cats: PHOTO ? ['kep'] : pr.cats || Object.keys(Q.CATS), count: pr.count ?? 0, fair: pr.fair ?? true, seconds: pr.seconds ?? 20, speed: pr.speed ?? true, mix: pr.mix ?? true } };
@@ -416,7 +416,7 @@
       if (!items.length) return toast('Nincs kérdés. Válassz témakört vagy kérdéssort, vagy írj újakat.');
       G.players.forEach((p, i) => { if (!p.name) p.name = `${i + 1}. csapat`; });
       F.save(G.players);
-      local.set('quiz.prefs', { ...(local.get('quiz.prefs') || {}), ...L, ...(PHOTO ? { cats: local.get('quiz.prefs')?.cats } : {}) });
+      local.set('demo.quiz.prefs', { ...(local.get('demo.quiz.prefs') || {}), ...L, ...(PHOTO ? { cats: local.get('demo.quiz.prefs')?.cats } : {}) });
       const questions = Q.prepare(items, options());
       if (!questions.length) return toast('Ennek az egy csapatnak minden kérdés saját. Adj hozzá még egy csapatot.');
       G.state = E.create({ players: G.players, questions, seconds: L.seconds, speed: L.speed }, now());
@@ -529,7 +529,7 @@
   /* ---------- a játékos telefonja ---------- */
   function joinScreen(code = '') {
     const ci = h('input', { id: 'jc', cls: 'codein', maxlength: '5', autocomplete: 'off', autocapitalize: 'characters', value: code, oninput: () => { ci.value = N.cleanCode(ci.value); } });
-    const ni = h('input', { id: 'jn', maxlength: '16', value: local.get('quiz.name') || '', autocomplete: 'nickname' });
+    const ni = h('input', { id: 'jn', maxlength: '16', value: local.get('demo.quiz.name') || '', autocomplete: 'nickname' });
     show(h('main', { cls: 'page narrow' }, pageHead('Csatlakozás', home), h('form', { cls: 'sheet', onsubmit: e => {
       e.preventDefault();
       if (ci.value.length !== 5) { toast('A szobakód öt betű.'); return ci.focus(); }
@@ -540,20 +540,20 @@
   }
   function joinRoom(code, name) {
     closeSession();
-    const last = local.get('quiz.join');
+    const last = local.get('demo.quiz.join');
     const key = last?.code === code && last.key ? last.key : S.uid() + S.uid();
     setUrl(code);
-    local.set('quiz.join', { code, name, key }); local.set('quiz.name', name);
+    local.set('demo.quiz.join', { code, name, key }); local.set('demo.quiz.name', name);
     imgs.clear();
     const g = G = { role: 'client', code, name, status: 'connecting', view: null, inLobby: false, typed: '' };
-    const end = text => { local.set('quiz.join', null); home(); toast(text); };
-    g.leave = () => { local.set('quiz.join', null); g.net.send({ t: 'leave' }); const n = g.net; g.net = null; setTimeout(() => n.stop(), 300); home(); };
+    const end = text => { local.set('demo.quiz.join', null); home(); toast(text); };
+    g.leave = () => { local.set('demo.quiz.join', null); g.net.send({ t: 'leave' }); const n = g.net; g.net = null; setTimeout(() => n.stop(), 300); home(); };
     g.net = N.join(code, key, name, {
       status: st => { if (G === g && g.status !== st) { g.status = st; renderClient(); } },
       message: m => {
         if (G !== g) return;
         if (m.t === 'img') { if (S.isImg(m.data)) { imgs.clear(); imgs.set(m.id, m.data); renderClient(); } }
-        else if (m.t === 'lobby') { g.view = null; g.inLobby = true; g.name = String(m.name || g.name); g.team = m; local.set('quiz.join', { code, name: g.name, key }); local.set('quiz.name', g.name); renderClient(); }
+        else if (m.t === 'lobby') { g.view = null; g.inLobby = true; g.name = String(m.name || g.name); g.team = m; local.set('demo.quiz.join', { code, name: g.name, key }); local.set('demo.quiz.name', g.name); renderClient(); }
         else if (m.t === 'state') { g.view = m.v; g.at = now() + (m.v.left || 0); renderClient(); }
         else if (m.t === 'full') end(`Ebben a szobában már ${MAX_PLAYERS} csapat van.`);
         else if (m.t === 'gone') end('A játékvezető kivett a játékból.');
@@ -602,10 +602,10 @@
 
   /* ---------- indulás ---------- */
   (async () => {
-    try { sets = (await S.get('quiz.sets')) || []; } catch (e) { console.warn(e); toast('A böngésző nem enged menteni, a kérdéseid csak a lap bezárásáig maradnak meg.'); }
+    try { sets = (await S.get('quiz.sets')) || [Q.parseSetFile(JSON.stringify(window.MV_SAMPLE.quiz))]; } catch (e) { console.warn(e); toast('A böngésző nem enged menteni, a kérdéseid csak a lap bezárásáig maradnak meg.'); }
     const code = N.cleanCode(params.get('szoba'));
     if (code.length === 5) {
-      const last = local.get('quiz.join');
+      const last = local.get('demo.quiz.join');
       if (last?.code === code) joinRoom(code, last.name); else joinScreen(code);
     } else home();
   })();

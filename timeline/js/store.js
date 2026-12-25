@@ -5,7 +5,7 @@
   let dbp;
   function db() {
     return dbp || (dbp = new Promise((ok, bad) => {
-      const r = indexedDB.open('mikor-volt', 1);
+      const r = indexedDB.open('mikor-volt-demo', 1);
       r.onupgradeneeded = () => r.result.createObjectStore('kv');
       r.onsuccess = () => ok(r.result);
       r.onerror = () => bad(r.error);
