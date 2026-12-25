@@ -79,7 +79,7 @@
     closeSession();
     if (/szoba=/.test(location.search)) setUrl(null);
     let save = null;
-    try { save = await S.get(KEY + 'save'); } catch (e) { console.warn(e); }
+    try { save = await S.get(KEY + 'save'); if (save?.state.phase === 'over') { save = null; await S.del(KEY + 'save'); } } catch (e) { console.warn(e); }
     const joined = local.get(KEY + 'join');
     show(h('main', { cls: 'home cloth' }, h('div', { cls: 'home-in' },
       h('h1', { cls: 'hub-title' }, TITLE),
@@ -276,7 +276,23 @@
      G.role: 'host' vezeti a játékot (ez a nagy képernyő), 'client' egy játékos telefonja. */
   let G = null;
   const imgs = new Map();
+  /* Frissítés után a szoba ugyanazzal a kóddal és ugyanazokkal a játékosokkal nyílik újra. */
+  const hostTab = N.tab(KEY + (PHOTO ? 'kep.' : '') + 'host', () => G?.role === 'host' && { code: G.code, opt: G.opt, players: G.players, playing: !!G.state });
+  hostTab.onLeave(() => G?.net?.stop());
+  async function restore() {
+    const d = hostTab.load();
+    if (!d) return false;
+    if (d.playing) {
+      const save = await S.get(KEY + 'save').catch(() => null);
+      if (save && save.code === d.code) { await resume(save); return true; }
+    }
+    G = { role: 'host', code: d.code, ready: false, state: null, sent: new Map(), players: d.players, opt: d.opt };
+    if (G.code) startHosting();
+    stayAwake(); lobby();
+    return true;
+  }
   function closeSession() {
+    hostTab.clear();
     if (!G) return;
     clearInterval(G.timer); G.net?.stop(); G = null;
     lock?.release?.().catch(() => {}); lock = null;
@@ -304,7 +320,7 @@
     const g = G;
     const find = key => g.players.find(p => p.key === key);
     g.net = N.host(g.code, {
-      ready: () => { g.ready = true; if (G === g) refresh(); },
+      ready: () => { g.ready = true; g.netError = null; if (G === g) refresh(); },
       error: t => { if (G === g) { g.netError = t; toast(t); refresh(); } },
       presence: (key, on) => {
         if (G !== g || !find(key)) return;
@@ -369,9 +385,10 @@
   let saving = Promise.resolve();
   function persist() {
     if (!G.state) return;
-    const done = G.state.phase === 'over', { questions, ...rest } = G.state;
-    const data = done ? null : structuredClone({ code: G.code, opt: G.opt, state: rest });
-    saving = saving.then(() => done ? S.del(KEY + 'save') : S.set(KEY + 'save', data)).catch(e => console.warn(e));
+    const { questions, ...rest } = G.state;
+    const data = structuredClone({ code: G.code, opt: G.opt, state: rest });
+    hostTab.save();
+    saving = saving.then(() => S.set(KEY + 'save', data)).catch(e => console.warn(e));
   }
   async function resume(save) {
     const questions = await S.get(KEY + 'saveq').catch(() => null);
@@ -405,6 +422,7 @@
 
   /* ---------- előkészület ---------- */
   function lobby() {
+    hostTab.save();
     const L = G.opt;
     /* Névírás közben egy csatlakozó telefon ne vegye el a beviteli mezőt. */
     const typing = document.activeElement?.dataset?.pname;
@@ -503,7 +521,7 @@
     } else if (v.phase === 'over') {
       const win = v.players.filter(p => p.rank === 1).map(p => p.name);
       main.push(h('h2', { cls: 'big-title' }, win.length > 1 ? `Holtverseny: ${win.join(' és ')}` : `${win[0] || 'Senki sem'} nyert!`), board(v));
-      action = btn('Új játék', () => { clearInterval(G.timer); G.state = null; broadcast(); lobby(); }, 'red big');
+      action = btn('Új játék', () => { clearInterval(G.timer); G.state = null; saving = saving.then(() => S.del(KEY + 'save')).catch(e => console.warn(e)); broadcast(); lobby(); }, 'red big');
     } else {
       main.push(h('div', { cls: 'q-card' + (fresh && v.phase === 'ready' ? ' deal' : '') }, h('h2', {}, q.text)));
       if (q.img) main.push(h('div', { cls: 'q-img' }, h('img', { src: q.img, alt: 'A kérdéshez tartozó kép' })));
@@ -578,7 +596,7 @@
   function renderClient() {
     const g = G, v = g.view;
     if (!v) {
-      const text = g.status === 'missing' ? 'Nem találom ezt a szobát. Ellenőrizd a kódot, és hogy a szoba nyitva van-e. Közben újra próbálom.'
+      const text = N.TROUBLE[g.status] ? N.TROUBLE[g.status]
         : g.status !== 'open' || !g.inLobby ? 'Csatlakozás…' : 'Bent vagy! A játék a nagy képernyőről indul.';
       return show(h('main', { cls: 'home cloth' }, h('div', { cls: 'home-in' }, h('h1', { cls: 'hub-title' }, g.name), h('p', { cls: 'lead', role: 'status' }, text), g.status === 'open' && g.team?.members?.length > 0 && h('p', {}, `Tagok: ${g.team.members.join(', ')}`),
         g.status === 'open' && g.team?.free?.length > 0 && !g.team.members?.length && h('div', { cls: 'home-btns' }, h('p', {}, 'Melyik csapat telefonja ez?'), g.team.free.map(t => btn([h('strong', {}, t.name), t.members.length ? h('small', {}, t.members.join(', ')) : null].filter(Boolean), () => g.net.send({ t: 'take', id: t.id }), 'white team-btn'))),
@@ -608,7 +626,7 @@
     const y = window.scrollY;
     show(h('main', { cls: 'quiz cloth phone p-' + v.phase },
       h('header', { cls: 'bar' }, btn('Kilépés', quit, 'outl small'), h('span', {}, `${v.i + 1}/${v.n}`), h('strong', {}, `${me?.score ?? 0} pont`)),
-      g.status !== 'open' && h('div', { cls: 'netbar', role: 'status' }, 'Megszakadt a kapcsolat, újra próbálom…'),
+      g.status !== 'open' && h('div', { cls: 'netbar', role: 'status' }, N.TROUBLE[g.status] || 'Megszakadt a kapcsolat, újra próbálom…'),
       clock(v), h('div', { cls: 'q-main' }, main.filter(Boolean))));
     if (!fresh) window.scrollTo(0, y);
     if (typing || (fresh && v.phase === 'ask')) document.getElementById('typed')?.focus();
@@ -622,6 +640,6 @@
     if (code.length === 5) {
       const last = local.get(KEY + 'join');
       if (last?.code === code) joinRoom(code, last.name); else joinScreen(code);
-    } else home();
+    } else if (!await restore()) home();
   })();
 })();

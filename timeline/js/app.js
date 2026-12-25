@@ -69,7 +69,8 @@
   async function home() {
     closeSession();
     let save = null;
-    try { save = await S.get('save'); } catch (e) { console.warn(e); }
+    if (/szoba=/.test(location.search)) setUrl(null);
+    try { save = await S.get('save'); if (save?.state.phase === 'over') { save = null; await S.del('save'); } } catch (e) { console.warn(e); }
     const joined = readJoin();
     const demo = [[1492, 'Kolumbusz partra száll Amerikában'], [1896, 'Megnyílik a budapesti földalatti'], null, [2007, 'Megjelenik az első iPhone']];
     show(h('main', { cls: 'home cloth' },
@@ -221,7 +222,24 @@
      G.role: 'host' vezeti a játékot (egy eszközön is), 'client' csatlakozott. */
   let G = null;
   let drag = null;
-  function closeSession() { if (G && G.net) G.net.stop(); G = null; drag?.cancel(); }
+  /* Frissítés után a szoba ugyanazzal a kóddal és ugyanazokkal a csapatokkal nyílik újra. */
+  const hostTab = N.tab('mv.host', () => G?.role === 'host' && { online: G.online, code: G.code, lobby: G.lobby, playing: !!G.state });
+  hostTab.onLeave(() => G?.net?.stop());
+  async function restore() {
+    const d = hostTab.load();
+    if (!d) return false;
+    if (d.playing) {
+      const save = await S.get('save').catch(() => null);
+      if (save && save.code === d.code) { resume(save); return true; }
+    }
+    G = { role: 'host', online: d.online, code: d.code, ready: false, state: null, sent: new Map(), lobby: d.lobby };
+    if (G.online) startHosting();
+    lobby();
+    return true;
+  }
+  /* A szobakód a címben marad, így a telefon frissítés után magától visszalép. */
+  const setUrl = code => { try { history.replaceState(null, '', location.pathname + (code ? '?szoba=' + code : '')); } catch (e) { console.warn(e); } };
+  function closeSession() { hostTab.clear(); if (G && G.net) G.net.stop(); G = null; drag?.cancel(); }
   const readPrefs = () => { try { return JSON.parse(localStorage.getItem('mv.prefs')) || {}; } catch { return {}; } };
   const readJoin = () => { try { return JSON.parse(localStorage.getItem('mv.join')); } catch { return null; } };
   const put = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn(e); } };
@@ -244,7 +262,7 @@
   function startHosting() {
     const g = G;
     g.net = N.host(g.code, {
-      ready: () => { g.ready = true; if (G === g) refresh(); },
+      ready: () => { g.ready = true; g.netError = null; if (G === g) refresh(); },
       error: t => { if (G === g) { toast(t); g.netError = t; refresh(); } },
       presence: (key, on) => {
         if (G !== g) return;
@@ -324,9 +342,9 @@
   let saving = Promise.resolve();
   function persist() {
     if (!G || G.role !== 'host' || !G.state) return;
-    const done = G.state.phase === 'over';
-    const data = done ? null : structuredClone({ online: G.online, code: G.code, lobby: G.lobby, state: G.state });
-    saving = saving.then(() => done ? S.del('save') : S.set('save', data)).catch(e => console.warn(e));
+    hostTab.save();
+    const data = structuredClone({ online: G.online, code: G.code, lobby: G.lobby, state: G.state });
+    saving = saving.then(() => S.set('save', data)).catch(e => console.warn(e));
   }
   function resume(save) {
     closeSession();
@@ -344,6 +362,7 @@
 
   /* ---------- előkészület ---------- */
   function lobby() {
+    hostTab.save();
     if (document.activeElement?.dataset?.pname && G.lobbyEl?.isConnected) { G.lobbyPlayers?.(); return; }
     const L = G.lobby;
     const plist = h('ul', { cls: 'plain players teams' });
@@ -433,6 +452,7 @@
     const last = readJoin();
     const key = last?.code === code && last.key ? last.key : S.uid() + S.uid();
     put('mv.join', { code, name, key });
+    setUrl(code);
     const g = G = { role: 'client', online: true, code, status: 'connecting', view: null, owned: [], offline: [] };
     imgs.clear();
     const leave = () => { put('mv.join', null); g.net.send({ t: 'leave' }); g.net.stop(); g.net = null; home(); };
@@ -450,7 +470,7 @@
       },
     });
     function wait() {
-      const text = g.status === 'missing' ? 'Nem találom ezt a szobát. Ellenőrizd a kódot, és hogy a szoba nyitva van-e. Közben újra próbálom.'
+      const text = N.TROUBLE[g.status] ? N.TROUBLE[g.status]
         : g.status !== 'open' || !g.lobby ? 'Csatlakozás…' : 'Bent vagy. A játékot a szoba gazdája indítja el.';
       show(h('main', { cls: 'page narrow' }, h('h1', {}, `Szoba: ${code}`), h('p', { role: 'status' }, text),
         g.lobby && h('ul', { cls: 'plain players' }, g.lobby.players.map(p => h('li', { style: { '--pc': p.color } }, h('span', { cls: 'dot' }), p.name + (p.id === g.lobby.me ? ' (te)' : '')))),
@@ -513,7 +533,7 @@
 
     u.info.textContent = `${v.left} kártya a pakliban`;
     u.net.hidden = G.role === 'host' ? !(G.online && !G.ready) : G.status === 'open';
-    u.net.textContent = G.role === 'host' ? (G.netError || 'Szoba újranyitása…') : 'Megszakadt a kapcsolat, újra próbálom…';
+    u.net.textContent = G.role === 'host' ? (G.netError || 'Szoba újranyitása…') : N.TROUBLE[G.status] || 'Megszakadt a kapcsolat, újra próbálom…';
 
     /* állás */
     const top = Math.max(...v.players.map(p => p.cards.length));
@@ -690,9 +710,8 @@
     try { myDecks = (await S.get('decks')) || [{ id: S.uid(), name: 'Családi események', cards: [] }]; } catch (e) { console.warn(e); toast('A böngésző nem enged menteni, a paklijaid csak a lap bezárásáig maradnak meg.'); }
     const code = N.cleanCode(new URLSearchParams(location.search).get('szoba'));
     if (code.length === 5) {
-      history.replaceState(null, '', location.pathname);
       const last = readJoin();
       if (last?.code === code) joinRoom(code, last.name); else joinScreen(code);
-    } else home();
+    } else if (!await restore()) home();
   })();
 })();

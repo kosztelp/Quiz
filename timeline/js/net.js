@@ -43,7 +43,10 @@
       peer.on('error', e => {
         if (stopped) return;
         if (e.type === 'unavailable-id' && tries++ < 12) { peer.destroy(); setTimeout(open, 3000); return; }
-        if (!opened) cb.error('Nem sikerült szobát nyitni. Ellenőrizd az internetkapcsolatot, majd próbáld újra.');
+        if (!opened) {
+          cb.error('Nem sikerült szobát nyitni. Ellenőrizd az internetkapcsolatot. Közben újra próbálom.');
+          if (peer.destroyed) setTimeout(open, 4000);
+        }
         console.warn(e.type, e);
       });
     }
@@ -62,9 +65,12 @@
     };
   }
 
-  /* cb: message(msg), status('connecting'|'open'|'missing') */
+  /* cb: message(msg), status('connecting'|'open'|'missing'|'blocked')
+     missing: nincs ilyen szoba; blocked: nem jön létre a kapcsolat (más hálózat, VPN, vagy épp most tűnt el a gazda).
+     Ezek újrapróbálás közben is érvényben maradnak, hogy el lehessen olvasni az okát. */
   function join(code, key, name, cb) {
-    let peer, conn, seen = 0, stopped = false, retry = null, live = false;
+    let peer, conn, seen = 0, stopped = false, retry = null, live = false, trouble = false, slow = null;
+    const fail = st => { trouble = true; clearTimeout(slow); cb.status(st); };
     function again(ms) {
       if (stopped || retry) return;
       live = false;
@@ -73,29 +79,49 @@
     function open() {
       if (stopped) return;
       if (peer) peer.destroy();
-      cb.status('connecting');
+      clearTimeout(slow);
+      if (!trouble) cb.status('connecting');
       seen = Date.now();
       const p = peer = new root.Peer();
       p.on('open', () => {
         if (p !== peer || stopped) return;
         const c = conn = p.connect(PREFIX + code, { reliable: true });
-        c.on('open', () => { if (c !== conn) return; live = true; seen = Date.now(); send(c, { t: 'hello', key, name }); cb.status('open'); });
+        slow = setTimeout(() => { if (c === conn && !c.open) { fail('blocked'); again(500); } }, 10000);
+        c.on('error', e => { console.warn(e.type, e); if (c === conn && !c.open) { fail('blocked'); again(3000); } });
+        c.on('open', () => { if (c !== conn) return; live = true; trouble = false; clearTimeout(slow); seen = Date.now(); send(c, { t: 'hello', key, name }); cb.status('open'); });
         c.on('data', m => { if (c !== conn || !m) return; seen = Date.now(); if (m.t !== 'ping') cb.message(m); });
         c.on('close', () => { if (c === conn) { cb.status('connecting'); again(1500); } });
       });
       p.on('error', e => {
         if (p !== peer || stopped) return;
-        if (e.type === 'peer-unavailable') cb.status('missing');
+        if (e.type === 'peer-unavailable') fail('missing');
         if (!live || e.type === 'peer-unavailable') again(4000);
       });
     }
     open();
     const timer = setInterval(() => {
       if (live) send(conn, { t: 'ping' });
-      if (Date.now() - seen > DEAD + 4000) { cb.status('connecting'); again(100); }
+      if (Date.now() - seen > (live ? PING * 3 : DEAD + 4000)) { if (!trouble) cb.status('connecting'); again(100); }
     }, PING);
-    return { send: m => send(conn, m), stop: () => { stopped = true; clearInterval(timer); clearTimeout(retry); if (peer) peer.destroy(); } };
+    return { send: m => send(conn, m), stop: () => { stopped = true; clearInterval(timer); clearTimeout(retry); clearTimeout(slow); if (peer) peer.destroy(); } };
   }
 
-  (root.MV = root.MV || {}).net = { host, join, newCode, cleanCode };
+  const TROUBLE = {
+    missing: 'Nem találom ezt a szobát. Lehet, hogy a gazda bezárta, vagy másik játékot nyitottatok meg. A legbiztosabb, ha újra beolvasod a QR-kódot a nagy képernyőről. Közben tovább próbálkozom.',
+    blocked: 'Nem érem el a szobát. Nézd meg, hogy a nagy képernyőn nyitva van-e, és hogy ugyanarra a wifire csatlakoztok-e. Ha igen, kapcsold ki a VPN-t, vagy próbáld mobilnettel. Közben tovább próbálkozom.',
+  };
+
+  /* A szobát vezető lap frissítés után folytatja. Lapfülenként külön él, és a lap bezárásakor eltűnik. */
+  function tab(key, current) {
+    const save = () => { const d = current(); if (d) try { sessionStorage.setItem(key, JSON.stringify(d)); } catch (e) { console.warn(e); } };
+    root.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+    return {
+      save,
+      load: () => { try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; } },
+      clear: () => { try { sessionStorage.removeItem(key); } catch (e) { console.warn(e); } },
+      onLeave: stop => root.addEventListener('pagehide', () => { save(); stop(); }),
+    };
+  }
+
+  (root.MV = root.MV || {}).net = { host, join, newCode, cleanCode, TROUBLE, tab };
 })(window);
