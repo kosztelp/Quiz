@@ -1,4 +1,4 @@
-/* A család tagjai és a csapatok közös részei. A kvíz és a Mikor volt? is ezt használja. */
+/* A család tagjai és a csapatok közös részei. Minden játék ezt használja. */
 (function (root) {
   'use strict';
   const FAMILY = ['Milán', 'Fanni', 'H. Laci', 'Ibolya', 'Juli', 'Blanka', 'Janis', 'A. Laci', 'Ágota', 'Zsolti', 'Anita', 'Peti', 'Zsuzsi', 'Papa'];
