@@ -1,0 +1,1150 @@
+{
+ "app": "csaladi-kviz",
+ "v": 1,
+ "name": "Családi kérdések 1.",
+ "items": [
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Mikor ment Papa Oroszországba?",
+   "note": "",
+   "en": "When did Papa go to Russia?",
+   "options": [
+    {
+     "text": "Amikor mindhárom lány megvolt",
+     "en": "After all three girls were born",
+     "ok": true
+    },
+    {
+     "text": "Mielőtt Ágota megszületett",
+     "en": "Before Ágota was born",
+     "ok": false
+    },
+    {
+     "text": "Mielőtt Anita megszületett",
+     "en": "Before Anita was born",
+     "ok": false
+    },
+    {
+     "text": "Mielőtt Ibolya megszületett",
+     "en": "Before Ibolya was born",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Hány forinttal hagyta ott Papa a családját, amikor Oroszországba ment?",
+   "note": "",
+   "en": "How many forints did Papa leave his family when he went to Russia?",
+   "options": [
+    {
+     "text": "20",
+     "ok": true
+    },
+    {
+     "text": "15",
+     "ok": false
+    },
+    {
+     "text": "0",
+     "ok": false
+    },
+    {
+     "text": "10",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Ha összeadjuk a jelenlévők életkorát, mennyit kapunk?",
+   "note": "",
+   "en": "If we add up the ages of everyone here, what do we get?",
+   "options": [
+    {
+     "text": "618",
+     "ok": true
+    },
+    {
+     "text": "605",
+     "ok": false
+    },
+    {
+     "text": "635",
+     "ok": false
+    },
+    {
+     "text": "580",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Mi szolgált Papánál pár évvel ezelőtt a kürtőskalácssütésnél kemencealapnak?",
+   "note": "",
+   "en": "What did Papa use as an oven base for baking chimney cakes a few years ago?",
+   "options": [
+    {
+     "text": "Zuhanytálca",
+     "en": "A shower tray",
+     "ok": true
+    },
+    {
+     "text": "Raklap",
+     "en": "A pallet",
+     "ok": false
+    },
+    {
+     "text": "Palalap",
+     "en": "A slate slab",
+     "ok": false
+    },
+    {
+     "text": "Műanyag darab",
+     "en": "A piece of plastic",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Kivel volt Anita egy csónakban, amikor kenuzás közben beleestek a Rábába?",
+   "note": "",
+   "en": "Who was in the canoe with Anita when they fell into the Rába?",
+   "options": [
+    {
+     "text": "A Lacikkal",
+     "en": "The two Lacis",
+     "ok": true
+    },
+    {
+     "text": "A testvéreivel",
+     "en": "Her siblings",
+     "ok": false
+    },
+    {
+     "text": "A gyerekeivel",
+     "en": "Her children",
+     "ok": false
+    },
+    {
+     "text": "Julival és Blankával",
+     "en": "Juli and Blanka",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Melyik az az ország, ahol még senki nem járt tanulmányi úton?",
+   "note": "",
+   "en": "Which country has nobody visited on a study trip yet?",
+   "options": [
+    {
+     "text": "Portugália",
+     "en": "Portugal",
+     "ok": true
+    },
+    {
+     "text": "Franciaország",
+     "en": "France",
+     "ok": false
+    },
+    {
+     "text": "Törökország",
+     "en": "Turkey",
+     "ok": false
+    },
+    {
+     "text": "Oroszország",
+     "en": "Russia",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Mikor szerzett Peti jogosítványt?",
+   "note": "",
+   "en": "When did Peti get his driving licence?",
+   "options": [
+    {
+     "text": "2022",
+     "ok": true
+    },
+    {
+     "text": "2023",
+     "ok": false
+    },
+    {
+     "text": "2021",
+     "ok": false
+    },
+    {
+     "text": "2024",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Mikor látták először, nem hivatalosan, a család legújabb tagját?",
+   "note": "",
+   "en": "When was the newest member of the family first seen, unofficially?",
+   "options": [
+    {
+     "text": "2024. március",
+     "en": "March 2024",
+     "ok": true
+    },
+    {
+     "text": "2023. november",
+     "en": "November 2023",
+     "ok": false
+    },
+    {
+     "text": "2024. augusztus",
+     "en": "August 2024",
+     "ok": false
+    },
+    {
+     "text": "2024. június",
+     "en": "June 2024",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Mennyi volt a legtöbb idő, ami két unokatestvér jogosítványszerzése között eltelt?",
+   "note": "",
+   "en": "What was the longest gap between two cousins getting their driving licences?",
+   "options": [
+    {
+     "text": "6 év",
+     "en": "6 years",
+     "ok": true
+    },
+    {
+     "text": "5 év",
+     "en": "5 years",
+     "ok": false
+    },
+    {
+     "text": "2 év",
+     "en": "2 years",
+     "ok": false
+    },
+    {
+     "text": "8 év",
+     "en": "8 years",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Hány darab volt egy évben a legtöbb maratoni részvétel?",
+   "note": "",
+   "en": "What was the highest number of marathon entries in one year?",
+   "options": [
+    {
+     "text": "3",
+     "ok": true
+    },
+    {
+     "text": "2",
+     "ok": false
+    },
+    {
+     "text": "1",
+     "ok": false
+    },
+    {
+     "text": "4",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Melyik futóversenyen vettünk részt az alábbiak közül?",
+   "note": "",
+   "en": "Which of these running races did we take part in?",
+   "options": [
+    {
+     "text": "Mikulásfutás",
+     "en": "Santa run",
+     "ok": true
+    },
+    {
+     "text": "Valentin-futás",
+     "en": "Valentine’s run",
+     "ok": false
+    },
+    {
+     "text": "Halloween-futás",
+     "en": "Halloween run",
+     "ok": false
+    },
+    {
+     "text": "Húsvéti nyuszifutás",
+     "en": "Easter bunny run",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Hány akadályt teljesítettünk összesen a Spartanon (papíron)?",
+   "note": "",
+   "en": "How many obstacles did we complete in total at Spartan (on paper)?",
+   "options": [
+    {
+     "text": "145",
+     "ok": true
+    },
+    {
+     "text": "100",
+     "ok": false
+    },
+    {
+     "text": "150",
+     "ok": false
+    },
+    {
+     "text": "110",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Mennyi ideig voltak házasok Mamáék Ibolya születése előtt?",
+   "note": "",
+   "en": "How long had Mama and Papa been married when Ibolya was born?",
+   "options": [
+    {
+     "text": "9 hónapig",
+     "en": "9 months",
+     "ok": true
+    },
+    {
+     "text": "1 évig",
+     "en": "1 year",
+     "ok": false
+    },
+    {
+     "text": "1 hónapig",
+     "en": "1 month",
+     "ok": false
+    },
+    {
+     "text": "6 hónapig",
+     "en": "6 months",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Milyen színű volt a család első Ladája?",
+   "note": "",
+   "en": "What colour was the family’s first Lada?",
+   "options": [
+    {
+     "text": "Piros",
+     "en": "Red",
+     "ok": true
+    },
+    {
+     "text": "Kék",
+     "en": "Blue",
+     "ok": false
+    },
+    {
+     "text": "Szürke",
+     "en": "Grey",
+     "ok": false
+    },
+    {
+     "text": "Fehér",
+     "en": "White",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Az első világháború kezdetéhez képest mikor született Dédi?",
+   "note": "",
+   "en": "When was Dédi born, compared to the start of the First World War?",
+   "options": [
+    {
+     "text": "3 évvel utána",
+     "en": "3 years after",
+     "ok": true
+    },
+    {
+     "text": "2 évvel előtte",
+     "en": "2 years before",
+     "ok": false
+    },
+    {
+     "text": "6 évvel utána",
+     "en": "6 years after",
+     "ok": false
+    },
+    {
+     "text": "1 évvel előtte",
+     "en": "1 year before",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Hányadik Škodája ez Anitának egymás után?",
+   "note": "",
+   "en": "How many Škodas in a row has Anita had, including this one?",
+   "options": [
+    {
+     "text": "4.",
+     "en": "4th",
+     "ok": true
+    },
+    {
+     "text": "3.",
+     "en": "3rd",
+     "ok": false
+    },
+    {
+     "text": "5.",
+     "en": "5th",
+     "ok": false
+    },
+    {
+     "text": "6.",
+     "en": "6th",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Hány országban járt a család összesen 2026-ban, Magyarországon kívül?",
+   "note": "Ausztria, Szlovénia, Szlovákia, Dánia, Olaszország, Spanyolország, Albánia, Görögország, Bosznia, Horvátország, Románia, Montenegró, Németország, Lengyelország, Észtország, Finnország, Anglia, Dél-Korea, Kína, Thaiföld, Málta, Svájc, Vatikán, Franciaország, USA, Liechtenstein",
+   "en": "How many countries did the family visit in 2026, not counting Hungary?",
+   "noteEn": "Austria, Slovenia, Slovakia, Denmark, Italy, Spain, Albania, Greece, Bosnia, Croatia, Romania, Montenegro, Germany, Poland, Estonia, Finland, England, South Korea, China, Thailand, Malta, Switzerland, Vatican, France, USA, Liechtenstein",
+   "options": [
+    {
+     "text": "26",
+     "ok": true
+    },
+    {
+     "text": "19",
+     "ok": false
+    },
+    {
+     "text": "23",
+     "ok": false
+    },
+    {
+     "text": "31",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Összesen hány nyelvvizsga van a családban?",
+   "note": "",
+   "en": "How many language exams are there in the family in total?",
+   "options": [
+    {
+     "text": "15",
+     "ok": true
+    },
+    {
+     "text": "12",
+     "ok": false
+    },
+    {
+     "text": "14",
+     "ok": false
+    },
+    {
+     "text": "17",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Mi volt az első fizikai munka, amit Zsoltinak csinálnia kellett Őriszentpéteren?",
+   "note": "",
+   "en": "What was the first physical job Zsolti had to do in Őriszentpéter?",
+   "options": [
+    {
+     "text": "Szarlapátolás",
+     "en": "Shovelling manure",
+     "ok": true
+    },
+    {
+     "text": "Csirkemészárlás",
+     "en": "Slaughtering chickens",
+     "ok": false
+    },
+    {
+     "text": "WC-szerelés",
+     "en": "Fitting a toilet",
+     "ok": false
+    },
+    {
+     "text": "Traktorgumi-csere",
+     "en": "Changing tractor tyres",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Janis családjából hány ember volt Budapesten a 30. születésnapján?",
+   "note": "",
+   "en": "How many of Janis’s family were in Budapest for the 30th birthday?",
+   "options": [
+    {
+     "text": "6",
+     "ok": true
+    },
+    {
+     "text": "4",
+     "ok": false
+    },
+    {
+     "text": "5",
+     "ok": false
+    },
+    {
+     "text": "8",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Hány követője van Papának a Facebookon?",
+   "note": "",
+   "en": "How many followers does Papa have on Facebook?",
+   "options": [
+    {
+     "text": "234",
+     "ok": true
+    },
+    {
+     "text": "101",
+     "ok": false
+    },
+    {
+     "text": "168",
+     "ok": false
+    },
+    {
+     "text": "342",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Milyen magasak átlagban az unokatestvérek?",
+   "note": "",
+   "en": "What is the average height of the cousins?",
+   "options": [
+    {
+     "text": "178 cm",
+     "ok": true
+    },
+    {
+     "text": "165 cm",
+     "ok": false
+    },
+    {
+     "text": "172 cm",
+     "ok": false
+    },
+    {
+     "text": "180 cm",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Hány évesek a Horváth család macskái?",
+   "note": "",
+   "en": "How old are the Horváth family’s cats?",
+   "options": [
+    {
+     "text": "2",
+     "ok": true
+    },
+    {
+     "text": "1",
+     "ok": false
+    },
+    {
+     "text": "3",
+     "ok": false
+    },
+    {
+     "text": "4",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Milyen színű minden évben az Apkó család karácsonyfája?",
+   "note": "",
+   "en": "What colours is the Apkó family’s Christmas tree every year?",
+   "options": [
+    {
+     "text": "Piros, arany, fehér",
+     "en": "Red, gold, white",
+     "ok": true
+    },
+    {
+     "text": "Kék, ezüst, fehér",
+     "en": "Blue, silver, white",
+     "ok": false
+    },
+    {
+     "text": "Piros, zöld, arany",
+     "en": "Red, green, gold",
+     "ok": false
+    },
+    {
+     "text": "Lila, ezüst, rózsaszín",
+     "en": "Purple, silver, pink",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Mikor volt utoljára disznóvágás Őriszentpéteren?",
+   "note": "",
+   "en": "When was the last pig slaughter in Őriszentpéter?",
+   "options": [
+    {
+     "text": "2016",
+     "ok": true
+    },
+    {
+     "text": "2012",
+     "ok": false
+    },
+    {
+     "text": "2014",
+     "ok": false
+    },
+    {
+     "text": "2018",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Kik voltak baltát dobálni karácsonyi ajándékként?",
+   "note": "",
+   "en": "Who went axe throwing as a Christmas present?",
+   "options": [
+    {
+     "text": "Juli és Zsuzsi",
+     "en": "Juli and Zsuzsi",
+     "ok": true
+    },
+    {
+     "text": "Fanni és Blanka",
+     "en": "Fanni and Blanka",
+     "ok": false
+    },
+    {
+     "text": "Peti és Milán",
+     "en": "Peti and Milán",
+     "ok": false
+    },
+    {
+     "text": "Juli és Janis",
+     "en": "Juli and Janis",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Melyik faluban volt a Szűz Mária pucéron?",
+   "note": "",
+   "en": "In which village was the Virgin Mary naked?",
+   "options": [
+    {
+     "text": "Bozsok",
+     "ok": true
+    },
+    {
+     "text": "Velemér",
+     "ok": false
+    },
+    {
+     "text": "Felsőszer",
+     "ok": false
+    },
+    {
+     "text": "Egyházasrádóc",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Hány darab iPhone van a családban?",
+   "note": "",
+   "en": "How many iPhones are there in the family?",
+   "options": [
+    {
+     "text": "12",
+     "ok": true
+    },
+    {
+     "text": "9",
+     "ok": false
+    },
+    {
+     "text": "10",
+     "ok": false
+    },
+    {
+     "text": "14",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Milyen hosszú a csörötneki templom árnyéka teliholdnál?",
+   "note": "",
+   "en": "How long is the shadow of the Csörötnek church at full moon?",
+   "options": [
+    {
+     "text": "0 m",
+     "ok": true
+    },
+    {
+     "text": "5–10 m",
+     "ok": false
+    },
+    {
+     "text": "10–15 m",
+     "ok": false
+    },
+    {
+     "text": "100–150 m",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Mi az, amit Anita ledobott, amikor ideges volt?",
+   "note": "",
+   "en": "What did Anita throw down when she was upset?",
+   "options": [
+    {
+     "text": "A szemüvegét",
+     "en": "Her glasses",
+     "ok": true
+    },
+    {
+     "text": "A kanalát",
+     "en": "Her spoon",
+     "ok": false
+    },
+    {
+     "text": "A fésűjét",
+     "en": "Her comb",
+     "ok": false
+    },
+    {
+     "text": "A táskáját",
+     "en": "Her bag",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "muveltseg",
+   "text": "Hol ered a Zala?",
+   "note": "",
+   "en": "Where does the River Zala rise?",
+   "options": [
+    {
+     "text": "Szalafő",
+     "ok": true
+    },
+    {
+     "text": "Fekete-erdő",
+     "en": "Black Forest",
+     "ok": false
+    },
+    {
+     "text": "Fekete-mocsár",
+     "en": "Black Swamp",
+     "ok": false
+    },
+    {
+     "text": "Fekete-fa",
+     "en": "Black Tree",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Melyik állattól félt Anita a legjobban?",
+   "note": "",
+   "en": "Which animal was Anita most afraid of?",
+   "options": [
+    {
+     "text": "Tehén",
+     "en": "Cow",
+     "ok": true
+    },
+    {
+     "text": "Tyúk",
+     "en": "Hen",
+     "ok": false
+    },
+    {
+     "text": "Sertés",
+     "en": "Pig",
+     "ok": false
+    },
+    {
+     "text": "Pók",
+     "en": "Spider",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Mi Ágota új lakberendezési mániája?",
+   "note": "",
+   "en": "What is Ágota’s new home decorating craze?",
+   "options": [
+    {
+     "text": "Manók",
+     "en": "Gnomes",
+     "ok": true
+    },
+    {
+     "text": "Feng shui",
+     "ok": false
+    },
+    {
+     "text": "A fürdőszoba újragondolása",
+     "en": "Redesigning the bathroom",
+     "ok": false
+    },
+    {
+     "text": "Gyertyák",
+     "en": "Candles",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Fejezd be a mondást: „Szánt a babám, sej-haj…”",
+   "note": "",
+   "en": "Finish the saying: “My sweetheart is ploughing, hey-ho…”",
+   "options": [
+    {
+     "text": "Tiszta szar a gatyája",
+     "en": "His trousers are full of shit",
+     "ok": true
+    },
+    {
+     "text": "Kondorfai határban",
+     "en": "In the fields of Kondorfa",
+     "ok": false
+    },
+    {
+     "text": "Szentpéteri határban",
+     "en": "In the fields of Szentpéter",
+     "ok": false
+    },
+    {
+     "text": "Kitörött a bokája",
+     "en": "He broke his ankle",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Fejezd be a mondást: „Ha a nincs kopogtat az ajtón…”",
+   "note": "",
+   "en": "Finish the saying: “When poverty knocks at the door…”",
+   "options": [
+    {
+     "text": "A szerelem kirepül az ablakon",
+     "en": "Love flies out of the window",
+     "ok": true
+    },
+    {
+     "text": "Szorgalom segít a bajon",
+     "en": "Hard work helps",
+     "ok": false
+    },
+    {
+     "text": "A pénzt szorgalmasan hajtom",
+     "en": "I work hard for the money",
+     "ok": false
+    },
+    {
+     "text": "Inkább összesz*rom magam",
+     "en": "I’d rather sh*t myself",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Mi volt a legnagyobb távolság, ahol valamelyik családtagunk idén járt?",
+   "note": "",
+   "en": "How far away did someone in our family travel this year, at most?",
+   "options": [
+    {
+     "text": "Több mint 8000 km",
+     "en": "More than 8000 km",
+     "ok": true
+    },
+    {
+     "text": "7000–8000 km",
+     "ok": false
+    },
+    {
+     "text": "6000–7000 km",
+     "ok": false
+    },
+    {
+     "text": "5000–6000 km",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Kire asszociáltunk ezzel az unokatesós Mikulás-esten: Hollandia, narancssárga, carbonara?",
+   "note": "",
+   "en": "Who did we link with this at the cousins’ Santa party: Netherlands, orange, carbonara?",
+   "options": [
+    {
+     "text": "Fanni",
+     "ok": true
+    },
+    {
+     "text": "Peti",
+     "ok": false
+    },
+    {
+     "text": "Zsuzsi",
+     "ok": false
+    },
+    {
+     "text": "Milán",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Kire asszociáltunk ezzel az unokatesós Mikulás-esten: kenguru, Portugália?",
+   "note": "",
+   "en": "Who did we link with this at the cousins’ Santa party: kangaroo, Portugal?",
+   "options": [
+    {
+     "text": "Juli",
+     "ok": true
+    },
+    {
+     "text": "Peti",
+     "ok": false
+    },
+    {
+     "text": "Blanka",
+     "ok": false
+    },
+    {
+     "text": "Milán",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Ki nem volt és nem is lesz soha anyós?",
+   "note": "",
+   "en": "Who never was and never will be a mother-in-law?",
+   "options": [
+    {
+     "text": "Ágota",
+     "ok": true
+    },
+    {
+     "text": "Ibolya",
+     "ok": false
+    },
+    {
+     "text": "Anita",
+     "ok": false
+    },
+    {
+     "text": "Mama",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Mit csinál a szattai árokban a víz?",
+   "note": "",
+   "en": "What does the water do in the Szatta ditch?",
+   "options": [
+    {
+     "text": "Megszorul",
+     "en": "It gets stuck",
+     "ok": true
+    },
+    {
+     "text": "Pang",
+     "en": "It stands still",
+     "ok": false
+    },
+    {
+     "text": "Folyik",
+     "en": "It flows",
+     "ok": false
+    },
+    {
+     "text": "Nincs is benne víz",
+     "en": "There’s no water in it",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Mit szúrt fel Papa a vasvillára?",
+   "note": "",
+   "en": "What did Papa spear with the pitchfork?",
+   "options": [
+    {
+     "text": "Pocok",
+     "en": "A vole",
+     "ok": true
+    },
+    {
+     "text": "Nyúl",
+     "en": "A rabbit",
+     "ok": false
+    },
+    {
+     "text": "Tyúk",
+     "en": "A hen",
+     "ok": false
+    },
+    {
+     "text": "Pók",
+     "en": "A spider",
+     "ok": false
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "cat": "csaladi",
+   "text": "Mennyire vagyunk jó család?",
+   "note": "",
+   "en": "How good a family are we?",
+   "last": true,
+   "options": [
+    {
+     "text": "Mindennél jobb",
+     "en": "Better than anything",
+     "ok": true
+    },
+    {
+     "text": "Jó",
+     "en": "Good",
+     "ok": false
+    },
+    {
+     "text": "Elmegy",
+     "en": "Not bad",
+     "ok": false
+    },
+    {
+     "text": "Rossz",
+     "en": "Bad",
+     "ok": false
+    }
+   ]
+  }
+ ]
+}

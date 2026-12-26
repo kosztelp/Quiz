@@ -1,0 +1,217 @@
+{
+ "app": "csaladi-kviz",
+ "v": 1,
+ "name": "Ki van a képen?",
+ "items": [
+  {
+   "type": "person",
+   "cat": "kep",
+   "text": "Ki van a képen?",
+   "note": "",
+   "img": "kep-1.jpg",
+   "en": "Who is in the picture?",
+   "name": "Milán",
+   "wrong": [
+    "Peti",
+    "Janis",
+    "Zsolti"
+   ]
+  },
+  {
+   "type": "person",
+   "cat": "kep",
+   "text": "Ki van a képen?",
+   "note": "",
+   "img": "kep-2.jpg",
+   "en": "Who is in the picture?",
+   "name": "Papa",
+   "wrong": [
+    "H. Laci",
+    "A. Laci",
+    "Zsolti"
+   ]
+  },
+  {
+   "type": "person",
+   "cat": "kep",
+   "text": "Ki van a képen?",
+   "note": "",
+   "img": "kep-3.jpg",
+   "en": "Who is in the picture?",
+   "name": "Zsolti",
+   "wrong": [
+    "Ibolya",
+    "Anita",
+    "Peti"
+   ]
+  },
+  {
+   "type": "person",
+   "cat": "kep",
+   "text": "Ki van a képen?",
+   "note": "",
+   "img": "kep-4.jpg",
+   "en": "Who is in the picture?",
+   "name": "Zsuzsi",
+   "wrong": [
+    "Peti",
+    "Juli",
+    "Janis"
+   ]
+  },
+  {
+   "type": "person",
+   "cat": "kep",
+   "text": "Ki van a képen?",
+   "note": "",
+   "img": "kep-5.jpg",
+   "en": "Who is in the picture?",
+   "name": "Ágota",
+   "wrong": [
+    "Anita",
+    "Juli",
+    "Zsuzsi"
+   ]
+  },
+  {
+   "type": "person",
+   "cat": "kep",
+   "text": "Ki van a képen?",
+   "note": "",
+   "img": "kep-6.jpg",
+   "en": "Who is in the picture?",
+   "name": "Anita",
+   "wrong": [
+    "Ágota",
+    "Ibolya",
+    "Juli"
+   ]
+  },
+  {
+   "type": "person",
+   "cat": "kep",
+   "text": "Ki van a képen?",
+   "note": "",
+   "img": "kep-7.jpg",
+   "en": "Who is in the picture?",
+   "name": "A. Laci",
+   "wrong": [
+    "H. Laci",
+    "Zsolti",
+    "Papa"
+   ]
+  },
+  {
+   "type": "person",
+   "cat": "kep",
+   "text": "Ki van a képen?",
+   "note": "",
+   "img": "kep-8.jpg",
+   "en": "Who is in the picture?",
+   "name": "Blanka",
+   "wrong": [
+    "Juli",
+    "Zsuzsi",
+    "Ibolya"
+   ]
+  },
+  {
+   "type": "person",
+   "cat": "kep",
+   "text": "Ki van a képen?",
+   "note": "",
+   "img": "kep-9.jpg",
+   "en": "Who is in the picture?",
+   "name": "Fanni",
+   "wrong": [
+    "Milán",
+    "Blanka",
+    "Zsolti"
+   ]
+  },
+  {
+   "type": "person",
+   "cat": "kep",
+   "text": "Ki van a képen?",
+   "note": "",
+   "img": "kep-10.jpg",
+   "en": "Who is in the picture?",
+   "name": "Fanni",
+   "wrong": [
+    "Blanka",
+    "Juli",
+    "Zsuzsi"
+   ]
+  },
+  {
+   "type": "person",
+   "cat": "kep",
+   "text": "Ki van a képen?",
+   "note": "",
+   "img": "kep-11.jpg",
+   "en": "Who is in the picture?",
+   "name": "H. Laci",
+   "wrong": [
+    "A. Laci",
+    "Papa",
+    "Zsolti"
+   ]
+  },
+  {
+   "type": "person",
+   "cat": "kep",
+   "text": "Ki van a képen?",
+   "note": "",
+   "img": "kep-12.jpg",
+   "en": "Who is in the picture?",
+   "name": "H. Laci",
+   "wrong": [
+    "A. Laci",
+    "Peti",
+    "Zsolti"
+   ]
+  },
+  {
+   "type": "person",
+   "cat": "kep",
+   "text": "Ki van a képen?",
+   "note": "",
+   "img": "kep-13.jpg",
+   "en": "Who is in the picture?",
+   "name": "Ibolya",
+   "wrong": [
+    "Anita",
+    "Ágota",
+    "Mama"
+   ]
+  },
+  {
+   "type": "person",
+   "cat": "kep",
+   "text": "Ki van a képen?",
+   "note": "",
+   "img": "kep-14.jpg",
+   "en": "Who is in the picture?",
+   "name": "Janis",
+   "wrong": [
+    "Peti",
+    "Milán",
+    "Zsolti"
+   ]
+  },
+  {
+   "type": "person",
+   "cat": "kep",
+   "text": "Ki van a képen?",
+   "note": "",
+   "img": "kep-15.jpg",
+   "en": "Who is in the picture?",
+   "name": "Milán",
+   "wrong": [
+    "Peti",
+    "Janis",
+    "Zsolti"
+   ]
+  }
+ ]
+}

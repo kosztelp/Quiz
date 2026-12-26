@@ -21,7 +21,7 @@ Kvíz → **Kérdések és képek** → **Új kérdéssor**.
 
 Családi eseményből évszámos kvízkérdés lesz: `Mikor született meg Anna?; 1998; 1995; 1999; 2001`.
 
-**A feltöltött kérdések és képek csak abban a böngészőben vannak meg, ahol készültek.** Másik gépre a „Letöltés”, majd ott a „Betöltés fájlból” gombbal vihetők át. A letöltött fájlt ne tedd ebbe a repóba, ha nem szeretnéd, hogy a családi képek nyilvánosak legyenek.
+**A családi kérdések és a képek be vannak építve** (`quiz/kerdesek/`), nem kell betölteni őket. Ez a mappa nyilvános. Amit ezen felül szerkesztesz vagy töltesz fel, csak abban a böngészőben van meg, ahol készült: másik gépre a „Letöltés”, majd ott a „Betöltés fájlból” gombbal vihető át.
 
 ## Csapatok és kérdésírók
 

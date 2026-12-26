@@ -69,6 +69,33 @@
     for (const s of sets) s.items = s.items.map(q => !q.en && en.has(sig(q)) ? { ...en.get(sig(q)), id: q.id } : q);
     if (!sets.some(s => s.id === BUILTIN || (s.name === b.name && s.items.length === b.items.length))) sets.push(b);
   }
+  /* A kvíz beépített kérdéssorai (quiz/kerdesek/). Csak a gazda gépe tölti le őket, a csatlakozó telefonok nem. */
+  const FILES = SOLO ? [] : ['csaladi', 'kepek'];
+  const SRC = new URL('kerdesek/', location.href);
+  const get = async f => { const x = await fetch(new URL(f + '?v=6', SRC)); if (!x.ok) throw new Error(f + ': ' + x.status); return x; };
+  const dataUrl = blob => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(blob); });
+  let loading = null;
+  const loadFiles = () => loading ||= (async () => {
+    const done = await Promise.all(FILES.map(async f => {
+      const id = BUILTIN + '-' + f;
+      if (sets.some(s => s.id === id) || local.get(KEY + 'nobuiltin.' + id)) return null;
+      const d = await (await get(f + '.json')).json();
+      await Promise.all(d.items.map(async q => { if (q.img) q.img = await dataUrl(await (await get(q.img)).blob()); }));
+      return { ...Q.parseSetFile(JSON.stringify(d)), id };
+    }));
+    const sig = q => [q.type, q.text, q.name, q.options?.map(o => o.text + o.ok)].join('|');
+    for (const b of done.filter(Boolean)) {
+      const known = new Set(b.items.map(sig)), off = [];
+      /* A korábban fájlból betöltött példány ne duplázza a kérdéseket: ha nincs benne más, elmarad, ha eltér, kikapcsolva megmarad. */
+      sets = sets.filter(s => s.name !== b.name || !s.items.every(q => known.has(sig(q)) || q.type === 'person' && !q.name));
+      for (const s of sets) if (s.name === b.name) { s.name = b.name.slice(0, 50) + ' (régi)'; off.push(s.id); }
+      if (off.length) { const pr = local.get(KEY + 'prefs') || {}; local.set(KEY + 'prefs', { ...pr, off: [...(pr.off || []), ...off] }); }
+      sets.push(b);
+    }
+    if (done.some(Boolean)) await saveSets();
+  })().catch(e => { console.warn(e); loading = null; toast(bi('Nem sikerült letölteni a beépített kérdéseket. Ellenőrizd az internetet, és próbáld újra.', 'Could not download the built-in questions. Check the internet and try again.')); });
+  /* Amíg a kérdések és képek le nem töltődtek, a gomb vár. */
+  const withSets = f => async () => { const t = setTimeout(() => toast(bi('Kérdések betöltése…', 'Loading questions…')), 300); await loadFiles(); clearTimeout(t); f(); };
   async function saveSets() {
     try { await S.set(KEY + 'sets', sets); return true; }
     catch (e) { console.warn(e); toast(bi('Nem sikerült menteni a böngészőbe. Töltsd le fájlba, hogy ne vesszen el.', 'Could not save in the browser. Download it to a file so it is not lost.')); return false; }
@@ -83,6 +110,7 @@
 
   async function home() {
     closeSession();
+    loadFiles();
     if (/szoba=/.test(location.search)) setUrl(null);
     let save = null;
     try { save = await S.get(KEY + 'save'); if (save?.state.phase === 'over') { save = null; await S.del(KEY + 'save'); } } catch (e) { console.warn(e); }
@@ -93,11 +121,11 @@
       h('div', { cls: 'home-btns' },
         save && btn(save.code ? bi(`Játék folytatása (${save.code})`, 'Continue the game') : bi('Játék folytatása', 'Continue the game'), () => resume(save), 'sun'),
         joined && !save && btn(bi(`Vissza a szobába (${joined.code})`, 'Back to the room'), () => joinRoom(joined.code, joined.name), 'sun'),
-        btn(SOLO ? bi('Szoba nyitása', 'Open a room') : bi('Játék telefonokkal', 'Play with phones'), () => openLobby(true), 'red'),
-        !SOLO && btn(bi('Játék egy eszközön', 'Play on one device'), () => openLobby(false), 'white'),
+        btn(SOLO ? bi('Szoba nyitása', 'Open a room') : bi('Játék telefonokkal', 'Play with phones'), withSets(() => openLobby(true)), 'red'),
+        !SOLO && btn(bi('Játék egy eszközön', 'Play on one device'), withSets(() => openLobby(false)), 'white'),
         btn(bi('Csatlakozás kóddal', 'Join with a code'), () => joinScreen(), 'white')),
       h('div', { cls: 'home-links' },
-        btn(SETS, setsScreen, 'outl'), btn(bi('Játékszabály', 'Rules'), rules, 'outl'), btn(bi('Vissza a játékokhoz', 'Back to the games'), goHub, 'outl')))));
+        btn(SETS, withSets(setsScreen), 'outl'), btn(bi('Játékszabály', 'Rules'), rules, 'outl'), btn(bi('Vissza a játékokhoz', 'Back to the games'), goHub, 'outl')))));
   }
   function rules() {
     if (SOLO) return modal(bi('Játékszabály', 'Rules'), h('div', { cls: 'prose' },
@@ -131,7 +159,7 @@
       h('div', {}, h('strong', {}, d.name), h('span', { cls: 'muted' }, bi(`${d.items.length} kérdés`, 'questions'))),
       h('div', { cls: 'row' }, btn(bi('Szerkesztés', 'Edit'), () => editor(d), 'small'), btn(bi('Letöltés', 'Download'), () => download(d), 'ghost small'),
         btn(bi('Törlés', 'Delete'), () => modal(bi('Törlöd a kérdéssort?', 'Delete this question set?'), h('p', {}, bi(`A(z) „${d.name}” kérdéssor és mind a ${d.items.length} kérdése végleg eltűnik.`, `This set and its ${d.items.length} questions will be gone for good.`)),
-          [[bi('Mégsem', 'Cancel'), null, 'ghost'], [bi('Törlöm', 'Delete'), async () => { sets = sets.filter(x => x !== d); if (d.id === BUILTIN) local.set(KEY + 'nobuiltin', true); await saveSets(); setsScreen(); }, 'red']]), 'ghost small')));
+          [[bi('Mégsem', 'Cancel'), null, 'ghost'], [bi('Törlöm', 'Delete'), async () => { sets = sets.filter(x => x !== d); if (d.id === BUILTIN) local.set(KEY + 'nobuiltin', true); else if (String(d.id).startsWith(BUILTIN)) local.set(KEY + 'nobuiltin.' + d.id, true); await saveSets(); setsScreen(); }, 'red']]), 'ghost small')));
     show(h('main', { cls: 'page' }, pageHead(SETS, home),
       h('section', {},
         sets.length ? h('ul', { cls: 'plain' }, sets.map(line)) : muted(bi('Még nincs kérdéssorod.', 'You have no question sets yet.')),
@@ -304,6 +332,7 @@
       const save = await S.get(KEY + 'save').catch(() => null);
       if (save && save.code === d.code) { await resume(save); return true; }
     }
+    await loadFiles();
     G = { role: 'host', code: d.code, ready: false, state: null, sent: new Map(), players: d.players, opt: d.opt };
     if (G.code) startHosting();
     stayAwake(); lobby();
@@ -327,7 +356,7 @@
     const pr = local.get(KEY + 'prefs') || {};
     const off = (pr.off || []).filter(id => sets.some(s => s.id === id));
     G = { role: 'host', code: withPhones ? N.newCode(SOLO) : null, ready: false, state: null, sent: new Map(), players: [],
-      opt: { off, cats: PHOTO ? ['kep'] : !SOLO && pr.cats || Object.keys(Q.CATS), count: pr.count ?? 0, fair: pr.fair ?? true, seconds: pr.seconds ?? 20, speed: pr.speed ?? true, mix: pr.mix ?? true } };
+      opt: { off, cats: PHOTO ? ['kep'] : SOLO ? Object.keys(Q.CATS) : pr.topics || ['csaladi', 'muveltseg'], count: pr.count ?? 0, fair: pr.fair ?? true, seconds: pr.seconds ?? 20, speed: pr.speed ?? true, mix: pr.mix ?? true } };
     /* Egyéni játéknál a múltkori nevek ne üljenek ott telefon nélkül az új szobában. */
     const teams = SOLO || withPhones && !sets.some(s => s.items.some(q => q.by)) ? [] : F.load();
     for (const t of (teams.length ? teams : withPhones ? [] : [{ name: '' }, { name: '' }])) G.players.push(newPlayer(t.name, null, t.members));
@@ -473,7 +502,7 @@
       if (!items.length) return toast(bi('Nincs kérdés. Válassz témakört vagy kérdéssort, vagy írj újakat.', 'No questions. Choose a topic or a set, or write new ones.'));
       G.players.forEach((p, i) => { if (!p.name) p.name = EACH ? `${i + 1}. játékos` : `${i + 1}. csapat`; });
       if (!SOLO && !(EACH && G.code)) F.save(G.players);
-      local.set(KEY + 'prefs', { ...(local.get(KEY + 'prefs') || {}), ...L, ...(PHOTO ? { cats: local.get(KEY + 'prefs')?.cats } : {}) });
+      local.set(KEY + 'prefs', { ...(local.get(KEY + 'prefs') || {}), ...L, cats: undefined, ...(PHOTO ? {} : { topics: L.cats }) });
       const questions = Q.prepare(items, options());
       if (!questions.length) return toast(bi('Ennek az egy csapatnak minden kérdés saját. Adj hozzá még egy csapatot.', 'This one team wrote every question. Add another team.'));
       G.state = E.create({ players: G.players, questions, seconds: L.seconds, speed: L.speed }, now());
