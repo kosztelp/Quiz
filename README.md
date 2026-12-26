@@ -36,7 +36,14 @@ Családi eseményből évszámos kvízkérdés lesz: `Mikor született meg Anna?
 - **Egy eszközön:** mindenki hangosan tippel, a megoldásnál kell bejelölni, ki találta el.
 - A kettő keverhető: a szobához telefon nélküli csapat is adható.
 
-Legfeljebb 20 csapat lehet.
+Legfeljebb 20 játékos vagy csapat lehet.
+
+- A QR-kód mellett a főoldalon is be lehet írni a szobakódot. A szleng kódja S-sel kezdődik, a kvízé soha, így mindenki a jó játékba jut.
+- Ha egy telefon válaszadás közben veszíti el a kapcsolatot, a válaszát visszatéréskor magától újraküldi. A gazda 8 másodpercig vár a frissen kiesett telefonra.
+
+## Két nyelv
+
+Minden szöveg magyarul és kisebb betűvel angolul is látszik. A felület szövegei `bi('magyar', 'English')` alakúak (`js/bi.js`). A kérdéseknél az `en`, a válaszoknál szintén az `en`, a megjegyzésnél a `noteEn` mező az angol változat, egyik sem kötelező.
 
 ## Közzététel
 
@@ -47,6 +54,7 @@ Statikus oldal, nem kell fordítani. GitHub Pages: Settings → Pages → Deploy
 | Fájl | Feladata |
 | --- | --- |
 | `index.html` | közös kezdőlap |
+| `js/bi.js` | kétnyelvű szövegek |
 | `js/family.js` | családtagok, csapatok |
 | `quiz/js/questions.js` | kérdésfajták, témakörök, importálás, keverés |
 | `quiz/js/engine.js` | játékmenet, pontozás |

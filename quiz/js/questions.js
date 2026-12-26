@@ -5,10 +5,15 @@
   const F = node ? require('../../js/family.js') : root.MV.family;
   const S = node ? require('../../timeline/js/store.js') : root.MV.store;
 
-  const CATS = { csaladi: 'Családi', muveltseg: 'Műveltségi', kep: 'Ki van a képen?' };
-  const PERSON_TEXT = 'Ki van a képen?';
+  const bi = node ? require('../../js/bi.js') : root.MV.bi;
+
+  const CATS = { csaladi: bi('Családi', 'Family'), muveltseg: bi('Műveltségi', 'General knowledge'), kep: bi('Ki van a képen?', 'Who is in the picture?') };
+  const PERSON_TEXT = 'Ki van a képen?', PERSON_EN = 'Who is in the picture?';
   const str = (v, max) => String(v ?? '').trim().slice(0, max);
   const list = (v, n) => (Array.isArray(v) ? v : []).map(x => str(x, 80)).filter(Boolean).slice(0, n);
+
+  /* Az angol változat (en, noteEn) nem kötelező, és csak akkor marad meg, ha eltér a magyartól. */
+  const english = (en, hu, max) => { const t = str(en, max); return t && t !== hu ? t : ''; };
 
   /* Három fajta kérdés van:
      choice – 2–4 lehetőség, legalább egy jó; text – beírós; person – fénykép és név.
@@ -16,16 +21,19 @@
   function cleanItem(c) {
     if (!c || typeof c !== 'object') return null;
     const q = { id: S.uid(), type: c.type, cat: Object.hasOwn(CATS, c.cat) ? c.cat : 'csaladi', text: str(c.text, 240), note: str(c.note, 300) };
+    const en = english(c.en, q.text, 240), noteEn = english(c.noteEn, q.note, 300);
+    if (en) q.en = en;
+    if (noteEn) q.noteEn = noteEn;
     if (F.who(c.by)) q.by = F.who(c.by);
     if (S.isImg(c.img)) q.img = c.img;
     if (c.last === true) q.last = true;
     if (c.type === 'person') {
       if (!q.img) return null;
-      return { ...q, cat: 'kep', text: q.text || PERSON_TEXT, name: str(c.name, 80), wrong: list(c.wrong, 3) };
+      return { ...q, cat: 'kep', text: q.text || PERSON_TEXT, ...(!q.text || q.text === PERSON_TEXT ? { en: PERSON_EN } : {}), name: str(c.name, 80), wrong: list(c.wrong, 3) };
     }
     if (!q.text) return null;
     if (c.type === 'choice') {
-      q.options = (Array.isArray(c.options) ? c.options : []).map(o => ({ text: str(o?.text, 80), ok: !!o?.ok })).filter(o => o.text).slice(0, 4);
+      q.options = (Array.isArray(c.options) ? c.options : []).map(o => { const text = str(o?.text, 80), e = english(o?.en, text, 80); return { text, ...(e ? { en: e } : {}), ok: !!o?.ok }; }).filter(o => o.text).slice(0, 4);
       return q.options.length >= 2 && q.options.some(o => o.ok) ? q : null;
     }
     if (c.type === 'text') {
@@ -38,10 +46,10 @@
 
   function parseSetFile(text) {
     let d;
-    try { d = JSON.parse(text); } catch { throw new Error('Ez a fájl nem kérdéssor: nem olvasható a tartalma.'); }
-    if (!d || !Array.isArray(d.items)) throw new Error('Ez a fájl nem kérdéssor: nincsenek benne kérdések.');
+    try { d = JSON.parse(text); } catch { throw new Error(bi('Ez a fájl nem kérdéssor: nem olvasható a tartalma.', 'This file is not a question set: it cannot be read.')); }
+    if (!d || !Array.isArray(d.items)) throw new Error(bi('Ez a fájl nem kérdéssor: nincsenek benne kérdések.', 'This file is not a question set: it has no questions.'));
     const items = d.items.map(cleanItem).filter(Boolean);
-    if (!items.length) throw new Error('A fájlban nincs egyetlen érvényes kérdés sem.');
+    if (!items.length) throw new Error(bi('A fájlban nincs egyetlen érvényes kérdés sem.', 'There are no valid questions in this file.'));
     return { id: S.uid(), name: str(d.name, 60) || 'Importált kérdéssor', items, dropped: d.items.length - items.length };
   }
   const setFile = d => JSON.stringify({ app: 'csaladi-kviz', v: 1, name: d.name, items: d.items.map(({ id, ...q }) => q) }, null, 1);
@@ -102,7 +110,7 @@
     const pool = items.filter(playable);
     const names = [...new Map(pool.filter(q => q.type === 'person').map(q => [norm(q.name), q.name])).values()];
     return pick(items, opt).map(q => {
-      const base = { id: S.uid(), cat: q.cat, text: q.text, note: q.note || '', by: q.by || '', ...(q.img ? { img: q.img } : {}) };
+      const base = { id: S.uid(), cat: q.cat, text: q.text, en: q.en || '', note: q.note || '', noteEn: q.noteEn || '', by: q.by || '', ...(q.img ? { img: q.img } : {}) };
       if (q.type === 'text') return { ...base, type: 'text', accept: q.accept };
       let options = q.options;
       if (q.type === 'person') {

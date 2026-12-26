@@ -5,7 +5,7 @@
   const { wrote } = node ? require('../../js/family.js') : root.MV.family;
   const { norm } = node ? require('./questions.js') : root.MV.questions;
 
-  const READ_MS = 4000;    // ennyi ideig látszik csak a kérdés, a válaszok nélkül
+  const READ_MS = 5000;    // ennyi ideig látszik csak a kérdés, a válaszok nélkül
   const GRACE_MS = 600;    // ennyi hálózati késést még elnézünk
   const MAX_POINTS = 1000; // jó válasz legfeljebb ennyit ér; gyorsasági pontnál legalább a felét
 
@@ -89,14 +89,14 @@
     const v = {
       phase: s.phase, i: s.i, n: s.questions.length, total: s.phase === 'ask' ? s.seconds * 1000 : READ_MS,
       left: s.endsAt === null ? null : Math.max(0, s.endsAt - now),
-      q: { id: q.id, cat: q.cat, type: q.type, text: q.text, hasImg: !!q.img },
+      q: { id: q.id, cat: q.cat, type: q.type, text: q.text, en: q.en || '', hasImg: !!q.img },
       answered: Object.keys(s.answers).length, players: ranking(s), me: pid, resting: resting(s),
       mine: mine ? { v: mine.v, ...(done ? { ok: mine.ok, points: mine.points } : {}) } : null,
     };
-    if (q.type === 'choice' && s.phase !== 'ready') v.q.options = q.options.map(o => o.text);
+    if (q.type === 'choice' && s.phase !== 'ready') { v.q.options = q.options.map(o => o.text); v.q.optionsEn = q.options.map(o => o.en || ''); }
     if (done) {
       v.solution = {
-        note: q.note, by: q.by || '',
+        note: q.note, noteEn: q.noteEn || '', by: q.by || '',
         text: q.type === 'choice' ? q.options.filter(o => o.ok).map(o => o.text).join(', ') : q.accept[0],
         ok: q.type === 'choice' ? q.options.map(o => o.ok) : null,
         counts: q.type === 'choice' ? q.options.map((_, i) => Object.values(s.answers).filter(a => a.v === i).length) : null,

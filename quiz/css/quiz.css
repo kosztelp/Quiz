@@ -6,10 +6,10 @@
 .candy::before,.opt::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--c);clip-path:polygon(42px 0,calc(100% - 42px) 0,calc(100% - 25px) 24%,100% 4%,calc(100% - 9px) 16%,100% 27%,calc(100% - 9px) 38%,100% 50%,calc(100% - 9px) 62%,100% 73%,calc(100% - 9px) 84%,100% 96%,calc(100% - 25px) 76%,calc(100% - 42px) 100%,42px 100%,25px 76%,0 96%,9px 84%,0 73%,9px 62%,0 50%,9px 38%,0 27%,9px 16%,0 4%,25px 24%)}
 
 /* főoldal: a három játék a fáról lóg */
-.hub-page{overflow:hidden;align-items:start;padding-top:0}
-.hub-page .home-in{width:min(1120px,100%);gap:clamp(30px,6vh,64px)}
+.hub-page{overflow-x:clip;align-items:start;padding-top:0;padding-bottom:16px}
+.hub-page .home-in{width:min(1120px,100%);gap:clamp(14px,2.6vh,34px)}
 .hub{order:-1;display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(22px,5vw,64px);width:min(860px,100%);align-items:start}
-.hub a{margin-top:var(--drop);min-height:172px;padding:20px 54px;color:#fff;text-decoration:none;display:grid;gap:6px;align-content:center;justify-items:center;transform-origin:50% calc(-1*var(--drop));animation:sway 2.2s ease-out}
+.hub a{margin-top:var(--drop);min-height:140px;padding:12px 50px;color:#fff;text-decoration:none;display:grid;gap:6px;align-content:center;justify-items:center;transform-origin:50% calc(-1*var(--drop));animation:sway 2.2s ease-out}
 .hub a::after{content:"";position:absolute;left:calc(50% - 1.5px);bottom:100%;height:100vh;width:3px;background:var(--sun)}
 .hub a:hover::before{filter:brightness(1.14)}
 .hub .bonus{grid-column:1/-1;justify-self:center;margin-top:0;min-height:96px;padding:14px 64px;color:var(--ink,#12302a);animation:none}
@@ -99,4 +99,55 @@ button.opt{cursor:pointer;touch-action:manipulation}button.opt:disabled{cursor:d
 @media (min-width:900px){
   .quiz:not(.phone) .board:has(li:nth-child(8)){display:block;columns:2;column-gap:14px;width:min(1000px,100%)}
   .quiz:not(.phone) .board:has(li:nth-child(8)) li{break-inside:avoid;margin-bottom:6px;padding:6px 14px}
+}
+
+/* ---------- két nyelv: a magyar a fő szöveg, az angol kisebb ---------- */
+.en{display:block;font-family:Gabarito,sans-serif;font-weight:400;font-size:.72em;line-height:1.2;letter-spacing:0;opacity:.86;text-wrap:balance}
+.hub-title .en,.big-title .en,.q-card h2 .en{font-size:.5em;margin-top:.12em;opacity:1;color:var(--ink)}
+.page h1 .en,.page h2 .en,dialog h2 .en{font-size:.62em;color:var(--soft)}
+.btn .en{font-size:.8em;line-height:1.05}
+.btn.small .en,.bar .en,.muted .muted .en,.players .en{display:inline;font-size:.86em}
+.btn.small .en::before,.bar .en::before,.players .muted .en::before{content:"/ ";margin-left:.25em}
+.home-btns .btn{line-height:1.15}
+.home .lead .en{font-size:.84em;margin-top:.2em}
+.say .en,.result .en{font-size:.82em}
+.opt span .en{display:block;font-size:.76em;font-weight:400;margin-top:2px;opacity:.95}
+.opt.no span .en{opacity:1}
+.note{max-width:62em}
+.board .en{display:inline}
+.info .en{display:block}
+.pick .en{font-size:.8em}
+.off{color:var(--red)}
+.opt-row input:not([type=checkbox]){flex:1;min-width:0}
+.hub b .en{font-size:.62em;line-height:1.15}
+.hub span .en{display:block;font-size:.86em;margin-top:3px}
+.hub-join{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center}
+.hub-join label{font-weight:700}
+.hub-join input{width:8.2em;font:400 24px var(--slab);letter-spacing:.1em;text-transform:uppercase;text-align:center;color:var(--ink)}
+/* A QR-kódot a szoba túlsó végéből is be kell tudni olvasni. */
+.room .qr{width:min(340px,38vw)}
+.room .manual b{display:block;font-size:1.15em;overflow-wrap:anywhere}
+@media (max-width:640px){.room .qr{width:min(300px,78vw)}.opt-row{flex-wrap:wrap}.opt-row input:not([type=checkbox]){flex-basis:40%}}
+.phone .q-card h2{font-size:clamp(22px,6.3vw,44px)}
+.phone .q-card h2 .en{font-size:.64em}
+@media (min-width:641px){.players.each{display:grid;grid-template-columns:1fr 1fr;column-gap:26px}.players.each li{padding:6px 0}}
+.home-in{min-width:0;grid-template-columns:minmax(0,1fr)}
+.page-head h1{min-width:0;font-size:clamp(23px,6.6vw,32px);overflow-wrap:anywhere}
+@media (min-width:641px){
+  .hub-page .hub-title{font-size:clamp(38px,min(5vw,7.4vh),76px);line-height:1.1}
+  .hub{row-gap:3vh}
+  .hub a{--k:.42;margin-top:calc(var(--drop)*var(--k))}
+}
+@media (max-width:640px){
+  .hub-page .hub-title{font-size:clamp(34px,11.6vw,60px)}
+  .hub{grid-template-columns:minmax(0,1fr)}
+  .btn.small .en{white-space:nowrap}
+  .page-head .btn{white-space:nowrap;flex:none}
+}
+/* Ki van a képen?: a kép a lényeg, a kérdés mindig ugyanaz, ezért lehet kisebb */
+@media (min-width:641px){
+  .person .q-card h2{font-size:clamp(26px,4.6vh,44px)}
+  .person .q-main .q-img img{max-height:52vh}
+  .person.p-ready .q-main .q-img img{max-height:66vh}
+  .person.p-reveal .q-main .q-img img{max-height:44vh}
 }

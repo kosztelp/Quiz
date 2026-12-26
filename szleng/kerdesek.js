@@ -8,22 +8,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent, ha ezt küldik neked?",
+   "en": "What does it mean if someone sends you this?",
    "note": "Kíváncsiság, várakozás. „Na, hogy sikerült a tegnapi randi? 👀”",
+   "noteEn": "Curiosity and anticipation. “So, how did the date go last night? 👀”",
    "options": [
     {
      "text": "Na, mesélj még, figyelek!",
+     "en": "Go on, tell me more, I’m listening!",
      "ok": true
     },
     {
      "text": "Láttam, amit csináltál, és nem tetszik.",
+     "en": "I saw what you did, and I don’t like it.",
      "ok": false
     },
     {
      "text": "Nem hiszek a szememnek, ez ijesztő.",
+     "en": "I can’t believe my eyes, this is scary.",
      "ok": false
     },
     {
      "text": "Vigyázz, valaki figyel minket!",
+     "en": "Careful, someone is watching us!",
      "ok": false
     }
    ],
@@ -33,22 +39,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent, ha ezt küldik neked?",
+   "en": "What does it mean if someone sends you this?",
    "note": "Akkor küldik, ha valaki pont azt mondja ki, amit te is gondolsz.",
+   "noteEn": "Sent when someone says exactly what you were thinking.",
    "options": [
     {
      "text": "Pontosan, ez nagyon igaz!",
+     "en": "Exactly, that is so true!",
      "ok": true
     },
     {
      "text": "Gratulálok, hibátlan lett!",
+     "en": "Congratulations, that was flawless!",
      "ok": false
     },
     {
      "text": "Már századszor mondod ugyanezt.",
+     "en": "You’ve said that a hundred times already.",
      "ok": false
     },
     {
      "text": "Mindent beleadok, számíthatsz rám.",
+     "en": "I’m giving it my all, count on me.",
      "ok": false
     }
    ],
@@ -58,22 +70,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent, ha ezt küldik neked?",
+   "en": "What does it mean if someone sends you this?",
    "note": "Játékos magabiztosság egy kis szemtelenséggel. „Nem készültem semmit, és mégis ötöst kaptam a vizsgán. 💅”",
+   "noteEn": "Playful, slightly cheeky confidence. “I didn’t study at all and still got top marks. 💅”",
    "options": [
     {
      "text": "Így kell ezt, ezt is megoldottam!",
+     "en": "That’s how it’s done, sorted!",
      "ok": true
     },
     {
      "text": "Most nem érek rá, készülődöm.",
+     "en": "I’m busy right now, getting ready.",
      "ok": false
     },
     {
      "text": "Ideje végre magammal is foglalkozni.",
+     "en": "Time to finally look after myself.",
      "ok": false
     },
     {
      "text": "Túl sokat adsz a külsőségekre.",
+     "en": "You care too much about looks.",
      "ok": false
     }
    ],
@@ -83,22 +101,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent, ha ezt küldik neked?",
+   "en": "What does it mean if someone sends you this?",
    "note": "Önironikus: bohócot csináltam magamból. „Én, amikor harmadszor is elhiszem, hogy most tényleg időben elindulok. 🤡”",
+   "noteEn": "Self-irony: I made a fool of myself. “Me believing for the third time that I’ll leave on time. 🤡”",
    "options": [
     {
      "text": "Ezt jól benéztem, én lettem a balek.",
+     "en": "I got it all wrong, the joke’s on me.",
      "ok": true
     },
     {
      "text": "Csak vicceltem, ne vedd komolyan!",
+     "en": "Just kidding, don’t take it seriously!",
      "ok": false
     },
     {
      "text": "Ma nagyon jó kedvem van.",
+     "en": "I’m in a great mood today.",
      "ok": false
     },
     {
      "text": "Félek tőled, hagyj békén!",
+     "en": "I’m scared of you, leave me alone!",
      "ok": false
     }
    ],
@@ -108,22 +132,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent, ha ezt küldik neked?",
+   "en": "What does it mean if someone sends you this?",
    "note": "Lelkes dicséret zenére, ruhára, teljesítményre. „Ez az új szám nagyon 🔥”",
+   "noteEn": "Enthusiastic praise for music, clothes or a performance. “This new song is 🔥”",
    "options": [
     {
      "text": "Ez már valami, nagyon jól sikerült!",
+     "en": "Now that’s something, really well done!",
      "ok": true
     },
     {
      "text": "Siess, ez most sürgős!",
+     "en": "Hurry up, this is urgent!",
      "ok": false
     },
     {
      "text": "Dühös vagyok, mindjárt felrobbanok.",
+     "en": "I’m angry, about to explode.",
      "ok": false
     },
     {
      "text": "Ebből még nagy balhé lesz.",
+     "en": "This is going to cause big trouble.",
      "ok": false
     }
    ],
@@ -133,22 +163,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent, ha ezt küldik neked?",
+   "en": "What does it mean if someone sends you this?",
    "note": "Kínos helyzet, túlterheltség, csendes összeomlás. „Megkérdeztem a tanártól, mikor kezdődik az előadás, de kiderült, hogy nekem kéne tartanom. 🫠”",
+   "noteEn": "Awkwardness, overload, a quiet meltdown. “I asked when the lecture starts. Turns out I’m the one giving it. 🫠”",
    "options": [
     {
      "text": "Kívül mosolygok, belül szétesek.",
+     "en": "Smiling outside, falling apart inside.",
      "ok": true
     },
     {
      "text": "Teljesen elolvadok tőled, olyan cuki vagy.",
+     "en": "You’re so cute, I’m melting.",
      "ok": false
     },
     {
      "text": "Végre lazítok, semmi dolgom.",
+     "en": "Relaxing at last, nothing to do.",
      "ok": false
     },
     {
      "text": "Fáradt vagyok, megyek aludni.",
+     "en": "I’m tired, off to bed.",
      "ok": false
     }
    ],
@@ -158,22 +194,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „rizz”?",
+   "en": "What does “rizz” mean?",
    "note": "Vonzerő, főleg flörtölésnél. „Én még a nevemet is elfelejtettem, ő meg már megszerezte a telefonszámát. Rizzel a csávó rendesen.”",
+   "noteEn": "Appeal, mostly when flirting. “I forgot my own name, and he already had her number. Serious rizz.”",
    "options": [
     {
      "text": "Sárm: tudja, hogyan csavarja el valaki fejét",
+     "en": "Charm: knowing how to win someone over",
      "ok": true
     },
     {
      "text": "Idegesség: remeg a hangja, ha meg kell szólalnia",
+     "en": "Nerves: a shaky voice when speaking",
      "ok": false
     },
     {
      "text": "Hencegés: folyton a pénzével dicsekszik",
+     "en": "Bragging: always showing off money",
      "ok": false
     },
     {
      "text": "Lazaság: semmin sem idegesíti fel magát",
+     "en": "Being laid-back: nothing upsets them",
      "ok": false
     }
    ]
@@ -182,22 +224,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „yappel”?",
+   "en": "What does “yappel” (to yap) mean?",
    "note": "A „yapper” az, aki ebben különösen erős. „Csak egy gyors sztorit akartam mondani, aztán végül húsz percig yappeltem.”",
+   "noteEn": "A “yapper” is especially good at it. “I only wanted to tell a quick story, then I yapped for twenty minutes.”",
    "options": [
     {
      "text": "Csak mondja és mondja, be nem áll a szája",
+     "en": "Talks and talks and never stops",
      "ok": true
     },
     {
      "text": "Folyton panaszkodik, semmi sem jó neki",
+     "en": "Always complains, nothing is good enough",
      "ok": false
     },
     {
      "text": "Mások háta mögött kibeszéli a barátait",
+     "en": "Gossips about friends behind their backs",
      "ok": false
     },
     {
      "text": "Állandóan nassol valamit",
+     "en": "Is always snacking on something",
      "ok": false
     }
    ]
@@ -206,22 +254,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „no cap”?",
+   "en": "What does “no cap” mean?",
    "note": "A „cap” hazugság vagy túlzás, a „no cap” az ellentéte. „No cap, ezért a szendvicsért újra átsétálnék az egész városon.”",
+   "noteEn": "“Cap” is a lie or exaggeration, “no cap” is the opposite. “No cap, I’d cross the whole city again for this sandwich.”",
    "options": [
     {
      "text": "Halál komolyan mondom",
+     "en": "I’m dead serious",
      "ok": true
     },
     {
      "text": "Nincs felső határ, bármit lehet",
+     "en": "There’s no limit, anything goes",
      "ok": false
     },
     {
      "text": "Nem érdekel, hagyjuk",
+     "en": "I don’t care, drop it",
      "ok": false
     },
     {
      "text": "Fogalmam sincs róla",
+     "en": "I have no idea",
      "ok": false
     }
    ]
@@ -230,22 +284,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „lehoz az életről”?",
+   "en": "What does “lehoz az életről” mean?",
    "note": "Gyakran szándékos túlzás. „Ez a »gyors egyeztetés« már ötven perce tart. Lehoz az életről.”",
+   "noteEn": "Literally “it takes me off life”, usually an exaggeration. “This ‘quick call’ has lasted fifty minutes. Lehoz az életről.”",
    "options": [
     {
      "text": "Annyira lehangoló, hogy a kedvem is elmegy tőle",
+     "en": "So depressing it kills my mood",
      "ok": true
     },
     {
      "text": "Végre visszaránt a valóságba",
+     "en": "Finally brings me back to reality",
      "ok": false
     },
     {
      "text": "Úgy megijeszt, hogy eláll a szívverésem",
+     "en": "Scares me so much my heart stops",
      "ok": false
     },
     {
      "text": "Olyan jó, hogy minden mást elfelejtek",
+     "en": "So good that I forget everything else",
      "ok": false
     }
    ]
@@ -254,22 +314,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „GOAT”?",
+   "en": "What does “GOAT” mean?",
    "note": "A „Greatest Of All Time” rövidítése. „Ő csinálja a családban a legjobb palacsintát. Nagyi az igazi GOAT.”",
+   "noteEn": "Short for “Greatest Of All Time”. “She makes the best pancakes in the family. Grandma is the real GOAT.”",
    "options": [
     {
      "text": "Minden idők legjobbja",
+     "en": "The best of all time",
      "ok": true
     },
     {
      "text": "Makacs, akivel nem lehet vitatkozni",
+     "en": "Stubborn, impossible to argue with",
      "ok": false
     },
     {
      "text": "Akire mindig ráfogják a hibát",
+     "en": "The one who always gets the blame",
      "ok": false
     },
     {
      "text": "Aki mindent megeszik, amit elé tesznek",
+     "en": "Someone who eats whatever they’re given",
      "ok": false
     }
    ]
@@ -278,22 +344,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „red flag”?",
+   "en": "What does “red flag” mean?",
    "note": "Az ellentéte a „green flag”, vagyis jó jel. „A randin minden exéről azt mondta, hogy őrült. Nekem ez egy elég nagy red flag.”",
+   "noteEn": "The opposite is a “green flag”, a good sign. “He said all his exes were crazy. That’s a pretty big red flag.”",
    "options": [
     {
      "text": "Intő jel, hogy ebből még gond lehet",
+     "en": "A warning sign of trouble ahead",
      "ok": true
     },
     {
      "text": "Kihívás, amit nem lehet visszautasítani",
+     "en": "A challenge you can’t refuse",
      "ok": false
     },
     {
      "text": "Végső határidő, amit nem lehet kitolni",
+     "en": "A final deadline that can’t be moved",
      "ok": false
     },
     {
      "text": "Szakítás, ami után nincs visszaút",
+     "en": "A break-up with no way back",
      "ok": false
     }
    ]
@@ -302,22 +374,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „AI slop”?",
+   "en": "What does “AI slop” mean?",
    "note": "Nem minden AI-jal készült anyag slop, a szó a silány tömegtermelést kritizálja. „Megint egy hatujjú ember reklámoz valamit. AI slop.”",
+   "noteEn": "Not all AI work is slop, the word criticises cheap mass production. “Another six-fingered man in an ad. AI slop.”",
    "options": [
     {
      "text": "Tömegesen gyártott, gyenge minőségű AI-tartalom",
+     "en": "Mass-produced, low-quality AI content",
      "ok": true
     },
     {
      "text": "Olyan ember, aki mindent az AI-jal csináltat meg",
+     "en": "A person who gets AI to do everything",
      "ok": false
     },
     {
      "text": "Program, ami felismeri az AI-jal írt szöveget",
+     "en": "A program that detects AI-written text",
      "ok": false
     },
     {
      "text": "Hiba, amikor az AI kitalált adatot ad válaszként",
+     "en": "When AI gives made-up facts as an answer",
      "ok": false
     }
    ]
@@ -326,22 +404,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „slay”?",
+   "en": "What does “slay” mean?",
    "note": "Dicséret jó szettre, előadásra, magabiztos húzásra. „Egyedül tartottad meg az egész előadást? Slay.”",
+   "noteEn": "Praise for a great outfit, performance or bold move. “You gave the whole talk on your own? Slay.”",
    "options": [
     {
      "text": "Ez igen, remekeltél!",
+     "en": "Wow, you nailed it!",
      "ok": true
     },
     {
      "text": "Véged van, ezt elrontottad!",
+     "en": "You’re finished, you ruined it!",
      "ok": false
     },
     {
      "text": "Lassíts, ráérünk!",
+     "en": "Slow down, there’s no rush!",
      "ok": false
     },
     {
      "text": "Hagyd abba, ez már sok!",
+     "en": "Stop it, that’s too much!",
      "ok": false
     }
    ]
@@ -350,22 +434,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „situationship”?",
+   "en": "What does “situationship” mean?",
    "note": "Nem a hossza, hanem a meghatározatlansága a lényeg. „Már hetek óta összejárunk, de azt még nem tudom, hogy járunk-e.”",
+   "noteEn": "It’s about being undefined, not about how long it lasts. “We’ve been meeting for weeks, but I don’t know if we’re dating.”",
    "options": [
     {
      "text": "Van köztük valami, csak senki sem tudja, micsoda",
+     "en": "There’s something, but nobody knows what",
      "ok": true
     },
     {
      "text": "Kapcsolat, amit csak a közösségi médiának játszanak",
+     "en": "A relationship faked for social media",
      "ok": false
     },
     {
      "text": "Barátság, ami csak a munkahelyen létezik",
+     "en": "A friendship that only exists at work",
      "ok": false
     },
     {
      "text": "Távkapcsolat, ahol csak üzenetben beszélnek",
+     "en": "Long distance, only talking by text",
      "ok": false
     }
    ]
@@ -374,22 +464,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „main character energy”?",
+   "en": "What does “main character energy” mean?",
    "note": "Lehet dicséret, de ironikus is. „Kávéval a kezemben néztem a napfelkeltét a vonatról. Main character energy.”",
+   "noteEn": "It can be praise or irony. “Coffee in hand, I watched the sunrise from the train. Main character energy.”",
    "options": [
     {
      "text": "Úgy vonul, mintha róla szólna a film",
+     "en": "Walks in as if the film were about them",
      "ok": true
     },
     {
      "text": "Ő a társaság vezetője, mindig ő dönt",
+     "en": "Leads the group and makes every decision",
      "ok": false
     },
     {
      "text": "Annyi energiája van, hogy sosem fárad el",
+     "en": "Has so much energy they never get tired",
      "ok": false
     },
     {
      "text": "Minden helyzetben megvédi a gyengébbet",
+     "en": "Always stands up for the weaker one",
      "ok": false
     }
    ]
@@ -398,22 +494,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „moggol”?",
+   "en": "What does “moggol” (to mog) mean?",
    "note": "A külsőt rangsoroló online közösségekből indult, ma már gyakran viccből használják. „A képen így is ő moggol mindenkit.”",
+   "noteEn": "From online communities that rank looks, now often a joke. “He’s mogging everyone in this picture.”",
    "options": [
     {
      "text": "Lekörözi a többieket a megjelenésével",
+     "en": "Outshines everyone with their looks",
      "ok": true
     },
     {
      "text": "Az orra alatt motyog, alig lehet érteni",
+     "en": "Mumbles so you can hardly understand",
      "ok": false
     },
     {
      "text": "Titokban figyeli, mit csinálnak a többiek",
+     "en": "Secretly watches what others are doing",
      "ok": false
     },
     {
      "text": "Kerüli a munkát, de úgy tesz, mintha dolgozna",
+     "en": "Avoids work but pretends to be busy",
      "ok": false
     }
    ]
@@ -422,22 +524,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „beefel”?",
+   "en": "What does “beefel” (to beef) mean?",
    "note": "Lehet netes balhé vagy kisebb összezördülés is. „Nem értem, min beefelnek három napja a csoportban. Egy pizzarendelésből indult az egész.”",
+   "noteEn": "It can be an online fight or a small quarrel. “They’ve been beefing in the group chat for three days. It began with a pizza order.”",
    "options": [
     {
      "text": "Össze van veszve valakivel, megy az adok-kapok",
+     "en": "Has a feud going on with someone",
      "ok": true
     },
     {
      "text": "Keményen edz, hogy izmosabb legyen",
+     "en": "Trains hard to build muscle",
      "ok": false
     },
     {
      "text": "Nagyokat mond, de semmi sincs mögötte",
+     "en": "Talks big with nothing behind it",
      "ok": false
     },
     {
      "text": "Másokat etet, mindenkit megkínál",
+     "en": "Feeds others and offers food to everyone",
      "ok": false
     }
    ]
@@ -446,22 +554,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „larpol”?",
+   "en": "What does “larpol” (to larp) mean?",
    "note": "A LARP eredetileg élő szerepjáték. „Kiírta a LinkedInre, hogy CEO. A cég egy közös insta-oldal a haverjával. Vállalkozót larpol.”",
+   "noteEn": "LARP was originally live action role-playing. “He put CEO on LinkedIn. The company is an Instagram page. He’s larping.”",
    "options": [
     {
      "text": "Megjátssza magát, eljátssza a nagy szakértőt",
+     "en": "Pretends to be a great expert",
      "ok": true
     },
     {
      "text": "Egész nap otthon fekszik és sorozatot néz",
+     "en": "Lies at home all day watching series",
      "ok": false
     },
     {
      "text": "Potyázik, mindig mással fizettet",
+     "en": "Freeloads and lets others pay",
      "ok": false
     },
     {
      "text": "Folyton átszervezi a megbeszélt programot",
+     "en": "Keeps rearranging the agreed plans",
      "ok": false
     }
    ]
@@ -470,22 +584,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „flop”?",
+   "en": "What does “flop” mean?",
    "note": "Kisebb, hétköznapi kudarcra is mondják. „Hetekig szerveztük a bulit, végül négyen jöttek el. Ez most elég nagy flop.”",
+   "noteEn": "Also used for small everyday failures. “We planned the party for weeks and four people came. Quite a flop.”",
    "options": [
     {
      "text": "Nem jött be, csúnyán mellément",
+     "en": "It didn’t work, a total miss",
      "ok": true
     },
     {
      "text": "Váratlanul óriási siker lett",
+     "en": "It was an unexpected huge success",
      "ok": false
     },
     {
      "text": "Az utolsó percben lemondták",
+     "en": "It was cancelled at the last minute",
      "ok": false
     },
     {
      "text": "Mindenki másképp emlékszik rá",
+     "en": "Everyone remembers it differently",
      "ok": false
     }
    ]
@@ -494,22 +614,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „glow up”?",
+   "en": "What does “glow up” mean?",
    "note": "Nem csak külső változás lehet. „Az új haj, ez a kabát, meg ahogy belépett… komoly glow up.”",
+   "noteEn": "It’s not only about looks. “The new hair, that coat, the way she walked in… serious glow up.”",
    "options": [
     {
      "text": "Kivirult, alig lehet ráismerni, olyan jól néz ki",
+     "en": "Looks so good you barely recognise them",
      "ok": true
     },
     {
      "text": "Hirtelen híres lett az interneten",
+     "en": "Suddenly became famous online",
      "ok": false
     },
     {
      "text": "Elpirult, mert megdicsérték",
+     "en": "Blushed because of a compliment",
      "ok": false
     },
     {
      "text": "Túl sok sminket tett fel",
+     "en": "Put on too much make-up",
      "ok": false
     }
    ]
@@ -518,22 +644,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „gatekeepel”?",
+   "en": "What does “gatekeepel” (to gatekeep) mean?",
    "note": "Arra is mondják, aki megszabja, ki számít „igazi” tagnak. „Ne gatekeepeld már azt a pékséget, én is ki akarom próbálni.”",
+   "noteEn": "Also for people who decide who counts as a “real” fan. “Stop gatekeeping that bakery, I want to try it too.”",
    "options": [
     {
      "text": "Megtartja magának a jó infót, nem osztja meg",
+     "en": "Keeps the good tip to themselves",
      "ok": true
     },
     {
      "text": "Mindenkit beenged, senkire sem tud nemet mondani",
+     "en": "Lets everyone in, can’t say no",
      "ok": false
     },
     {
      "text": "Vigyáz mások titkára, sosem adja tovább",
+     "en": "Keeps secrets and never passes them on",
      "ok": false
     },
     {
      "text": "Folyton késik, a többiek meg várnak rá",
+     "en": "Is always late while others wait",
      "ok": false
     }
    ]
@@ -542,22 +674,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „doomscrolling”?",
+   "en": "What does “doomscrolling” mean?",
    "note": "Nem minden hosszú telefonozás az, a negatív tartalom a lényeg. „Csak az időjárást akartam megnézni, aztán fél órája doomscrollozok.”",
+   "noteEn": "Not all long phone use counts, it’s about negative content. “I only wanted the weather, and I’ve been doomscrolling for half an hour.”",
    "options": [
     {
      "text": "Kényszeresen görgeti a rossz híreket",
+     "en": "Compulsively scrolling through bad news",
      "ok": true
     },
     {
      "text": "Régi fotókat nézeget, és nosztalgiázik",
+     "en": "Looking at old photos with nostalgia",
      "ok": false
     },
     {
      "text": "Az exe profilját böngészi titokban",
+     "en": "Secretly checking an ex’s profile",
      "ok": false
     },
     {
      "text": "Vásárlós oldalakat böngész, de semmit sem vesz",
+     "en": "Browsing shops without buying anything",
      "ok": false
     }
    ]
@@ -566,22 +704,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „side quest”?",
+   "en": "What does “side quest” mean?",
    "note": "A videojátékok mellékküldetéseiből jön. „Csak kenyérért mentünk le, végül segítettünk valakinek kanapét cipelni. Random side quest.”",
+   "noteEn": "From side missions in video games. “We went out for bread and ended up helping someone carry a sofa. Random side quest.”",
    "options": [
     {
      "text": "Váratlan kitérő, amiből külön kaland lett",
+     "en": "A detour that became its own adventure",
      "ok": true
     },
     {
      "text": "Mellékállás, amivel pluszpénzt lehet keresni",
+     "en": "A side job to earn extra money",
      "ok": false
     },
     {
      "text": "Titkos terv, amiről a többiek nem tudnak",
+     "en": "A secret plan the others don’t know about",
      "ok": false
     },
     {
      "text": "Kínos kérdés, amire senki sem akar válaszolni",
+     "en": "An awkward question nobody will answer",
      "ok": false
     }
    ]
@@ -590,22 +734,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „sus”?",
+   "en": "What does “sus” mean?",
    "note": "Az angol „suspicious” rövidítése. „Azt írja, nyertem egy telefont, csak előbb utaljak. Elég sus.”",
+   "noteEn": "Short for “suspicious”. “It says I won a phone, but I have to send money first. Pretty sus.”",
    "options": [
     {
      "text": "Gyanús, itt valami nem stimmel",
+     "en": "Suspicious, something’s not right",
      "ok": true
     },
     {
      "text": "Csendes, alig szól valamit",
+     "en": "Quiet, hardly says a word",
      "ok": false
     },
     {
      "text": "Szuper, mindenkinek bejön",
+     "en": "Super, everybody likes it",
      "ok": false
     },
     {
      "text": "Sürgős, azonnal kell vele foglalkozni",
+     "en": "Urgent, needs dealing with right away",
      "ok": false
     }
    ]
@@ -614,22 +764,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „fun police”?",
+   "en": "What does “fun police” mean?",
    "note": "Magadra is mondhatod, ha neked jutott a rendfenntartó szerep. „Alig szólt a zene, de a szomszéd már jött is, hogy halkabban.”",
+   "noteEn": "You can say it about yourself if you’re the one keeping order. “The music had hardly started and the neighbour was already complaining.”",
    "options": [
     {
      "text": "Ünneprontó, aki mindig leállítja a bulit",
+     "en": "A killjoy who always stops the party",
      "ok": true
     },
     {
      "text": "A társaság mókamestere, ő szervezi a programot",
+     "en": "The joker who plans all the fun",
      "ok": false
     },
     {
      "text": "Aki csak akkor nevet, ha mások is nevetnek",
+     "en": "Someone who laughs only when others do",
      "ok": false
     },
     {
      "text": "Aki józan marad, és mindenkit hazavisz",
+     "en": "The sober one who drives everyone home",
      "ok": false
     }
    ]
@@ -638,22 +794,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „grindol”?",
+   "en": "What does “grindol” (to grind) mean?",
    "note": "Vizsgára, munkára, videojátékra is mondják. „Egész héten a pénteki prezentáción grindoltam.”",
+   "noteEn": "Used for exams, work and video games. “I’ve been grinding on Friday’s presentation all week.”",
    "options": [
     {
      "text": "Keményen hajt, kitartóan dolgozik valamiért",
+     "en": "Works hard and steadily for something",
      "ok": true
     },
     {
      "text": "Idegesen csikorgatja a fogát",
+     "en": "Grinds their teeth nervously",
      "ok": false
     },
     {
      "text": "Mások munkáját kritizálja",
+     "en": "Criticises other people’s work",
      "ok": false
     },
     {
      "text": "Halogat, mindent az utolsó percre hagy",
+     "en": "Puts everything off to the last minute",
      "ok": false
     }
    ]
@@ -662,22 +824,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „rage bait”?",
+   "en": "What does “rage bait” mean?",
    "note": "„A videó szerint a rántott hús csak ecetes lekvárral jó. Ez rage bait, ne kommentelj.”",
+   "noteEn": "“The video says schnitzel is only good with vinegar jam. It’s rage bait, don’t comment.”",
    "options": [
     {
      "text": "Direkt felhergel, hogy reagálj",
+     "en": "Made to annoy you so you’ll react",
      "ok": true
     },
     {
      "text": "Dühroham, amit egy vesztes játék vált ki",
+     "en": "A tantrum after losing a game",
      "ok": false
     },
     {
      "text": "Csaló üzenet, ami a jelszavadat akarja megszerezni",
+     "en": "A scam message after your password",
      "ok": false
     },
     {
      "text": "Vita, amit senki sem tud megnyerni",
+     "en": "An argument nobody can win",
      "ok": false
     }
    ]
@@ -686,22 +854,28 @@ window.MV_BUILTIN = {
    "type": "choice",
    "cat": "muveltseg",
    "text": "Mit jelent: „szigma”?",
+   "en": "What does “szigma” (sigma) mean?",
    "note": "Gyakran túlzó vagy ironikus dicséret. „Mindenki panaszkodott, ő csendben megcsinálta az egészet, aztán hazament. Hatalmas szigma a tag.”",
+   "noteEn": "Often exaggerated or ironic praise. “Everyone complained, he quietly did it all and went home. Huge sigma.”",
    "options": [
     {
      "text": "Magabiztos, a saját szabályai szerint játszik",
+     "en": "Confident, plays by their own rules",
      "ok": true
     },
     {
      "text": "Mindenkinek a kedvében akar járni",
+     "en": "Tries to please everybody",
      "ok": false
     },
     {
      "text": "Mindig a legújabb divatot követi",
+     "en": "Always follows the latest fashion",
      "ok": false
     },
     {
      "text": "Okoskodik, mindent jobban tud",
+     "en": "A know-it-all",
      "ok": false
     }
    ]

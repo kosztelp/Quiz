@@ -3,6 +3,7 @@
   'use strict';
   const FAMILY = ['Milán', 'Fanni', 'H. Laci', 'Ibolya', 'Juli', 'Blanka', 'Janis', 'A. Laci', 'Ágota', 'Zsolti', 'Anita', 'Peti', 'Zsuzsi', 'Papa'];
   const KEY = 'family.teams';
+  const bi = typeof module !== 'undefined' && module.exports ? require('./bi.js') : root.MV.bi;
   const norm = s => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
   /* A listában szereplő név, bárhogy írták („h laci” → „H. Laci”); ismeretlenre üres. */
@@ -18,7 +19,7 @@
   /* Névválasztó egy csapathoz. Aki már másik csapatban van, az nem választható. */
   function picker(h, teams, team, change) {
     const taken = n => teams.find(t => t !== team && (t.members || []).includes(n));
-    return h('div', { cls: 'members', role: 'group', 'aria-label': `Tagok: ${team.name || 'csapat'}` }, FAMILY.map(n => {
+    return h('div', { cls: 'members', role: 'group', 'aria-label': bi(`Tagok: ${team.name || 'csapat'}`, 'Members') }, FAMILY.map(n => {
       const on = team.members.includes(n), other = taken(n);
       return h('button', { type: 'button', cls: 'member' + (on ? ' on' : ''), 'aria-pressed': String(on), disabled: !!other, onclick: () => {
         team.members = on ? team.members.filter(x => x !== n) : [...team.members, n]; change();
@@ -26,7 +27,7 @@
     }));
   }
   const author = (h, id, value, onchange) => h('select', { id, onchange: e => onchange(e.target.value) },
-    h('option', { value: '' }, 'Nincs megadva'), FAMILY.map(n => h('option', { value: n, selected: n === value }, n)));
+    h('option', { value: '' }, bi('Nincs megadva', 'Not set')), FAMILY.map(n => h('option', { value: n, selected: n === value }, n)));
 
   const api = { FAMILY, who, members, wrote, sameName, load, save, picker, author };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

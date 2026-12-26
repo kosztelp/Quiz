@@ -7,20 +7,34 @@
 <meta name="description" content="Két játék és egy bónusz a családi karácsonyra.">
 <meta name="theme-color" content="#f7c3cb">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312493b'/%3E%3Cpath d='M16 5l8 9h-4l6 8H6l6-8H8z' fill='%23f4b62f'/%3E%3Crect x='14' y='22' width='4' height='5' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="timeline/css/style.css?v=4">
-<link rel="stylesheet" href="quiz/css/quiz.css?v=4">
+<link rel="stylesheet" href="timeline/css/style.css?v=5">
+<link rel="stylesheet" href="quiz/css/quiz.css?v=5">
 </head>
 <body>
 <main class="home cloth hub-page">
   <div class="home-in">
-    <h1 class="hub-title">Családi karácsony</h1>
-    <p class="lead">Két játék és egy bónusz, egy este. Melyikkel kezdjük?</p>
+    <h1 class="hub-title">Családi karácsony<span class="en" lang="en">Family Christmas</span></h1>
+    <p class="lead">Két játék és egy bónusz, egy este. Melyikkel kezdjük?<span class="en" lang="en">Two games and a bonus in one evening. Which one first?</span></p>
+    <form class="hub-join" id="join">
+      <label for="code">Szobakódod van? <span class="en" lang="en">Have a room code?</span></label>
+      <input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE">
+      <button class="btn red" type="submit">Belépek<span class="en" lang="en">Join</span></button>
+    </form>
     <nav class="hub" aria-label="Játékok">
-      <a class="candy" href="quiz/index.html" style="--c:#b3123b;--drop:9vh"><b>Kvíz</b><span>Családi és műveltségi kérdések, válasz telefonról</span></a>
-      <a class="candy" href="quiz/index.html?mod=kep" style="--c:#0b6376;--drop:21vh"><b>Ki van a képen?</b><span>Régi fényképek: ki ismeri fel, ki az?</span></a>
-      <a class="candy bonus" href="szleng/index.html" style="--c:#f4b62f"><b>Bónusz: Szlengkitaláló</b><span>Itt mindenki egyedül játszik, a saját telefonján</span></a>
+      <a class="candy" href="quiz/index.html" style="--c:#b3123b;--drop:9vh"><b>Kvíz<span class="en" lang="en">Quiz</span></b><span>Családi és műveltségi kérdések, válasz telefonról<span class="en" lang="en">Family and general questions, answered on your phone</span></span></a>
+      <a class="candy" href="quiz/index.html?mod=kep" style="--c:#0b6376;--drop:21vh"><b>Ki van a képen?<span class="en" lang="en">Who is it?</span></b><span>Vicces képek: ki ismeri fel, ki az?<span class="en" lang="en">Funny pictures: can you tell who it is?</span></span></a>
+      <a class="candy bonus" href="szleng/index.html" style="--c:#f4b62f"><b>Bónusz: Szlengkitaláló<span class="en" lang="en">Bonus: Guess the slang</span></b><span>Itt mindenki egyedül játszik, a saját telefonján<span class="en" lang="en">Everyone plays alone, on their own phone</span></span></a>
     </nav>
   </div>
 </main>
+<script>
+/* A szleng szobakódja S-sel kezdődik, a kvízé soha. */
+document.getElementById('join').addEventListener('submit', e => {
+  e.preventDefault();
+  const el = document.getElementById('code'), c = el.value.toUpperCase().replace(/[^A-Z]/g, '');
+  if (c.length !== 5) { el.focus(); el.select(); return; }
+  location.href = (c[0] === 'S' ? 'szleng' : 'quiz') + '/index.html?szoba=' + c;
+});
+</script>
 </body>
 </html>
