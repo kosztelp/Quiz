@@ -136,3 +136,14 @@ test('családtag képéhez a család neveiből jönnek a rossz válaszok', () =>
   const [q] = Q.prepare([Q.cleanItem(person('Papa'))]);
   assert.equal(q.options.length, 4); assert.ok(q.options.every(o => F.FAMILY.includes(o.text)));
 });
+
+test('a „last” kérdés mindig utolsó, kevés kérdésnél is bekerül', () => {
+  const items = [{ ...choice, last: true }, ...Array.from({ length: 12 }, (_, i) => ({ ...choice, text: 'K' + i, by: i % 2 ? 'Juli' : 'Papa' }))].map(Q.cleanItem);
+  assert.equal(Q.parseSetFile(Q.setFile({ name: 'x', items })).items[0].last, true);
+  for (const o of [{}, { mix: false }, { count: 5 }, { count: 1 }, { teams: [['Juli'], ['Papa']], count: 5 }]) for (let i = 0; i < 20; i++) {
+    const p = Q.pick(items, o);
+    assert.equal(p.length, o.count || 13);
+    assert.equal(p.at(-1).last, true);
+    assert.equal(p.filter(q => q.last).length, 1);
+  }
+});

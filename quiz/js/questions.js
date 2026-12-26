@@ -18,6 +18,7 @@
     const q = { id: S.uid(), type: c.type, cat: Object.hasOwn(CATS, c.cat) ? c.cat : 'csaladi', text: str(c.text, 240), note: str(c.note, 300) };
     if (F.who(c.by)) q.by = F.who(c.by);
     if (S.isImg(c.img)) q.img = c.img;
+    if (c.last === true) q.last = true;
     if (c.type === 'person') {
       if (!q.img) return null;
       return { ...q, cat: 'kep', text: q.text || PERSON_TEXT, name: str(c.name, 80), wrong: list(c.wrong, 3) };
@@ -71,7 +72,14 @@
   /* Mely kérdések kerülnek játékba. teams: csapatonként a tagok nevei.
      fair: minden csapattól ugyanannyi saját kérdés jön, így mindenki ugyanannyiszor pihen.
      Ha valamelyik csapatban nincs kérdésíró, ez nem lehetséges, ilyenkor minden kérdés jöhet. */
-  function pick(items, { count = 0, mix = true, fair = true, teams = [], rng = Math.random } = {}) {
+  function pick(items, opt = {}) {
+    /* A „last” jelű kérdés mindig bekerül, és keverésnél is a játék végére marad. */
+    const end = items.filter(q => q.last && playable(q)).slice(-1);
+    if (!end.length) return pickRest(items, opt);
+    const rest = items.filter(q => q !== end[0]);
+    return [...(opt.count === 1 ? [] : pickRest(rest, { ...opt, count: opt.count ? opt.count - 1 : 0 })), ...end];
+  }
+  function pickRest(items, { count = 0, mix = true, fair = true, teams = [], rng = Math.random } = {}) {
     const own = q => teams.findIndex(t => q.by && t.includes(q.by));
     let src = items.filter(q => playable(q) && (teams.length !== 1 || own(q) < 0));
     if (mix) src = shuffle(src, rng);

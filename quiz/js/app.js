@@ -207,7 +207,7 @@
         if (kind !== 'person' && !text.value.trim()) { toast('Írd be a kérdést.'); return text.focus(); }
         const r = read();
         if (typeof r === 'string') return toast(r);
-        const item = Q.cleanItem({ ...r, cat, by: writer, text: text.value, note: note.value, img });
+        const item = Q.cleanItem({ ...r, cat, by: writer, text: text.value, note: note.value, img, last: q?.last });
         if (editing) set.items[set.items.indexOf(editing)] = item; else set.items.push(item);
         await commit(); draw(); form(null, true);
       } },

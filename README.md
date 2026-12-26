@@ -28,7 +28,7 @@ Családi eseményből évszámos kvízkérdés lesz: `Mikor született meg Anna?
 - Az előkészítő képernyőn minden csapatnak neve és tagjai vannak. A tagok a család listájából választhatók (`js/family.js`), egy ember csak egy csapatban lehet. A csapatokat a játék megjegyzi abban a böngészőben.
 - Minden kérdésnél és képnél megadható, **ki írta**. Az ő csapata annál a kérdésnél pihen.
 - Alapból minden csapattól ugyanannyi kérdés kerül a kvízbe, így mindenki ugyanannyit pihen. Ehhez minden csapatba kell kérdésíró.
-- Fájlban az író a `by` mező, például `"by": "Juli"`.
+- Fájlban az író a `by` mező, például `"by": "Juli"`. A `"last": true` jelű kérdés mindig a játék utolsó kérdése.
 
 ## Játék
 
