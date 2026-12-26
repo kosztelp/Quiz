@@ -151,3 +151,16 @@ button.opt{cursor:pointer;touch-action:manipulation}button.opt:disabled{cursor:d
   .person.p-ready .q-main .q-img img{max-height:66vh}
   .person.p-reveal .q-main .q-img img{max-height:44vh}
 }
+/* Megoldás képpel (például térkép): bal oldalt a kérdés, mellette nagyban a kép */
+.with-map{display:grid;gap:14px;width:100%;align-items:center;justify-items:center}
+.with-map>img{display:block;max-width:100%;border-radius:12px}
+.with-map .side{display:grid;gap:12px;width:100%;justify-items:center;text-align:center}
+@media (min-width:900px){
+  .mapped .q-main{width:100%;padding:12px}
+  .with-map{grid-template-columns:minmax(250px,23%) minmax(0,1fr)}
+  .with-map>img{max-height:calc(100vh - 160px)}
+  .with-map .q-card h2{font-size:clamp(22px,2vw,38px)}
+  .with-map .q-card h2 .en{font-size:.64em}
+  .with-map .opts{grid-template-columns:1fr;gap:8px}
+  .with-map .opt{min-height:52px;padding:4px 40px}
+}

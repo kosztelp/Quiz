@@ -26,6 +26,7 @@
     if (noteEn) q.noteEn = noteEn;
     if (F.who(c.by)) q.by = F.who(c.by);
     if (S.isImg(c.img)) q.img = c.img;
+    if (S.isImg(c.noteImg)) q.noteImg = c.noteImg; // csak a megoldásnál, a nagy képernyőn látszik
     if (c.last === true) q.last = true;
     if (c.type === 'person') {
       if (!q.img) return null;
@@ -110,7 +111,7 @@
     const pool = items.filter(playable);
     const names = [...new Map(pool.filter(q => q.type === 'person').map(q => [norm(q.name), q.name])).values()];
     return pick(items, opt).map(q => {
-      const base = { id: S.uid(), cat: q.cat, text: q.text, en: q.en || '', note: q.note || '', noteEn: q.noteEn || '', by: q.by || '', ...(q.img ? { img: q.img } : {}) };
+      const base = { id: S.uid(), cat: q.cat, text: q.text, en: q.en || '', note: q.note || '', noteEn: q.noteEn || '', by: q.by || '', ...(q.img ? { img: q.img } : {}), ...(q.noteImg ? { noteImg: q.noteImg } : {}) };
       if (q.type === 'text') return { ...base, type: 'text', accept: q.accept };
       let options = q.options;
       if (q.type === 'person') {

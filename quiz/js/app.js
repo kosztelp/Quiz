@@ -70,22 +70,24 @@
     if (!sets.some(s => s.id === BUILTIN || (s.name === b.name && s.items.length === b.items.length))) sets.push(b);
   }
   /* A kvíz beépített kérdéssorai (quiz/kerdesek/). Csak a gazda gépe tölti le őket, a csatlakozó telefonok nem. */
-  const FILES = SOLO ? [] : ['csaladi', 'kepek'];
+  /* A szám a kérdéssor változata: ha egy beépített kérdés változik, növeld, és a régi kérdés jele (sig) kerüljön a fájl old listájába. */
+  const FILES = SOLO ? {} : { csaladi: 2, kepek: 1 };
   const SRC = new URL('kerdesek/', location.href);
-  const get = async f => { const x = await fetch(new URL(f + '?v=6', SRC)); if (!x.ok) throw new Error(f + ': ' + x.status); return x; };
+  const get = async f => { const x = await fetch(new URL(f + '?v=7', SRC)); if (!x.ok) throw new Error(f + ': ' + x.status); return x; };
   const dataUrl = blob => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(blob); });
   let loading = null;
   const loadFiles = () => loading ||= (async () => {
-    const done = await Promise.all(FILES.map(async f => {
+    const done = await Promise.all(Object.entries(FILES).map(async ([f, rev]) => {
       const id = BUILTIN + '-' + f;
-      if (sets.some(s => s.id === id) || local.get(KEY + 'nobuiltin.' + id)) return null;
+      if (sets.some(s => s.id === id && (s.rev || 1) >= rev) || local.get(KEY + 'nobuiltin.' + id)) return null;
       const d = await (await get(f + '.json')).json();
-      await Promise.all(d.items.map(async q => { if (q.img) q.img = await dataUrl(await (await get(q.img)).blob()); }));
-      return { ...Q.parseSetFile(JSON.stringify(d)), id };
+      await Promise.all(d.items.map(async q => { for (const k of ['img', 'noteImg']) if (q[k]) q[k] = await dataUrl(await (await get(q[k])).blob()); }));
+      return { ...Q.parseSetFile(JSON.stringify(d)), id, rev, old: d.old || [] };
     }));
     const sig = q => [q.type, q.text, q.name, q.options?.map(o => o.text + o.ok)].join('|');
-    for (const b of done.filter(Boolean)) {
-      const known = new Set(b.items.map(sig)), off = [];
+    for (const { old, ...b } of done.filter(Boolean)) {
+      const known = new Set([...b.items.map(sig), ...old]), off = [];
+      for (const s of sets) if (s.id === b.id) { s.id = S.uid(); s.name = b.name; }
       /* A korábban fájlból betöltött példány ne duplázza a kérdéseket: ha nincs benne más, elmarad, ha eltér, kikapcsolva megmarad. */
       sets = sets.filter(s => s.name !== b.name || !s.items.every(q => known.has(sig(q)) || q.type === 'person' && !q.name));
       for (const s of sets) if (s.name === b.name) { s.name = b.name.slice(0, 50) + ' (régi)'; off.push(s.id); }
@@ -251,7 +253,7 @@
         if (kind !== 'person' && !text.value.trim()) { toast(bi('Írd be a kérdést.', 'Enter the question.')); return text.focus(); }
         const r = read();
         if (typeof r === 'string') return toast(r);
-        const item = Q.cleanItem({ ...r, cat, by: writer, text: text.value, en: en.value, note: note.value, noteEn: noteEn.value, img, last: q?.last });
+        const item = Q.cleanItem({ ...r, cat, by: writer, text: text.value, en: en.value, note: note.value, noteEn: noteEn.value, img, noteImg: q?.noteImg, last: q?.last });
         if (editing) set.items[set.items.indexOf(editing)] = item; else set.items.push(item);
         await commit(); draw(); form(null, true);
       } },
@@ -605,7 +607,7 @@
       if (rest.length && !v.solution) main.push(h('p', { cls: 'say rest' }, bi(`Pihen: ${rest.map(p => p.name).join(', ')}. Ezt a kérdést közülük írta valaki.`, 'They sit this one out: one of them wrote the question.')));
       if (v.solution) {
         if (q.type === 'text') main.push(h('p', { cls: 'answer' }, v.solution.text));
-        if (v.solution.note) main.push(h('p', { cls: 'say note' }, bi(v.solution.note, v.solution.noteEn)));
+        if (v.solution.note && !q.noteImg) main.push(h('p', { cls: 'say note' }, bi(v.solution.note, v.solution.noteEn)));
         if (v.solution.by) main.push(h('p', { cls: 'say' }, `Írta / Written by: ${v.solution.by}`));
         const mark = (p, label) => { const ok = !!s.answers[p.id]?.ok; return btn(label, () => step({ type: 'mark', pid: p.id, ok: !ok }), 'mark' + (ok ? ' on' : ''), { 'aria-pressed': String(ok) }); };
         const typed = q.type === 'text' ? s.players.filter(p => p.key && s.answers[p.id]) : [];
@@ -617,8 +619,9 @@
       }
       action = v.phase === 'ready' ? null : v.phase === 'ask' ? btn(bi('Mutasd a megoldást', 'Show the solution'), next, 'outl') : btn(v.i === v.n - 1 ? bi('Végeredmény', 'Final result') : bi('Állás', 'Scores'), next, 'red big');
     }
+    if (v.phase === 'reveal' && q.noteImg) main.splice(0, main.length, h('div', { cls: 'with-map' }, h('div', { cls: 'side' }, [...main]), h('img', { src: q.noteImg, alt: v.solution.note || '' })));
     const phones = s.players.filter(p => p.key && !v.resting.includes(p.id)).length;
-    const el = h('main', { cls: 'quiz cloth p-' + v.phase + (v.q.cat === 'kep' ? ' person' : '') },
+    const el = h('main', { cls: 'quiz cloth p-' + v.phase + (v.q.cat === 'kep' ? ' person' : '') + (v.phase === 'reveal' && q.noteImg ? ' mapped' : '') },
       h('header', { cls: 'bar' }, btn(bi('Kilépés', 'Leave'), quit, 'outl small'), h('span', {}, `${v.i + 1}/${v.n} · `, SOLO ? TITLE : Q.CATS[q.cat]), h('span', {}, G.code ? (G.ready ? G.code : G.netError ? bi('Nincs kapcsolat', 'No connection') : bi('Szoba nyitása…', 'Opening…')) : '')),
       clock(v), h('div', { cls: 'q-main' }, main),
       h('footer', { cls: 'q-foot' }, v.phase === 'ask' && phones > 0 && h('span', { cls: 'say' }, bi(`${v.answered}/${phones} válasz`, 'answers')), action));

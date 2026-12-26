@@ -451,27 +451,28 @@
    "type": "choice",
    "cat": "csaladi",
    "text": "Hány országban járt a család összesen 2026-ban, Magyarországon kívül?",
-   "note": "Ausztria, Szlovénia, Szlovákia, Dánia, Olaszország, Spanyolország, Albánia, Görögország, Bosznia, Horvátország, Románia, Montenegró, Németország, Lengyelország, Észtország, Finnország, Anglia, Dél-Korea, Kína, Thaiföld, Málta, Svájc, Vatikán, Franciaország, USA, Liechtenstein",
+   "note": "Ausztria, Szlovénia, Szlovákia, Csehország, Dánia, Olaszország, Spanyolország, Albánia, Görögország, Bosznia, Horvátország, Románia, Montenegró, Németország, Lengyelország, Észtország, Finnország, Anglia, Dél-Korea, Kína, Thaiföld, Málta, Svájc, Vatikán, Franciaország, USA, Liechtenstein",
    "en": "How many countries did the family visit in 2026, not counting Hungary?",
-   "noteEn": "Austria, Slovenia, Slovakia, Denmark, Italy, Spain, Albania, Greece, Bosnia, Croatia, Romania, Montenegro, Germany, Poland, Estonia, Finland, England, South Korea, China, Thailand, Malta, Switzerland, Vatican, France, USA, Liechtenstein",
+   "noteEn": "Austria, Slovenia, Slovakia, Czechia, Denmark, Italy, Spain, Albania, Greece, Bosnia, Croatia, Romania, Montenegro, Germany, Poland, Estonia, Finland, England, South Korea, China, Thailand, Malta, Switzerland, Vatican, France, USA, Liechtenstein",
    "options": [
     {
-     "text": "26",
+     "text": "27",
      "ok": true
     },
     {
-     "text": "19",
+     "text": "20",
      "ok": false
     },
     {
-     "text": "23",
+     "text": "24",
      "ok": false
     },
     {
-     "text": "31",
+     "text": "32",
      "ok": false
     }
-   ]
+   ],
+   "noteImg": "orszagok-2026.jpg"
   },
   {
    "type": "choice",
@@ -481,19 +482,19 @@
    "en": "How many language exams are there in the family in total?",
    "options": [
     {
-     "text": "15",
+     "text": "17",
      "ok": true
-    },
-    {
-     "text": "12",
-     "ok": false
     },
     {
      "text": "14",
      "ok": false
     },
     {
-     "text": "17",
+     "text": "16",
+     "ok": false
+    },
+    {
+     "text": "19",
      "ok": false
     }
    ]
@@ -845,9 +846,9 @@
   {
    "type": "choice",
    "cat": "csaladi",
-   "text": "Melyik állattól félt Anita a legjobban?",
+   "text": "Melyik állattól félt Ágota a legjobban?",
    "note": "",
-   "en": "Which animal was Anita most afraid of?",
+   "en": "Which animal was Ágota most afraid of?",
    "options": [
     {
      "text": "Tehén",
@@ -1146,5 +1147,10 @@
     }
    ]
   }
+ ],
+ "old": [
+  "choice|Hány országban járt a család összesen 2026-ban, Magyarországon kívül?||26true,19false,23false,31false",
+  "choice|Összesen hány nyelvvizsga van a családban?||15true,12false,14false,17false",
+  "choice|Melyik állattól félt Anita a legjobban?||Tehéntrue,Tyúkfalse,Sertésfalse,Pókfalse"
  ]
 }
